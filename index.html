@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Thesaurus</title>
+<title>ovianthesaurus</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
@@ -11,31 +11,39 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500..700;1,9..144,500&family=Plus+Jakarta+Sans:wght@400..800&display=swap">
+<script>
+  (() => {
+    let theme;
+    try { theme = localStorage.getItem("thesaurus.theme"); } catch {}
+    if (theme !== "light" && theme !== "dark") theme = matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+    document.documentElement.dataset.theme = theme;
+  })();
+</script>
 <style>
   /* Efek terinspirasi Magic UI (border beam, blur fade, shimmer); ikon dari Lucide (ISC). */
   @property --angle { syntax: "<angle>"; initial-value: 0deg; inherits: false; }
   :root {
     --bg: #f5f6fb; --card: rgba(255,255,255,.8); --solid: #fff; --ink: #141726; --muted: #5d6276;
-    --line: rgba(20,24,40,.09); --accent: #2f5bea; --accent2: #8b5cf6; --accent-ink: #fff;
+    --line: rgba(20,24,40,.09); --accent: #2f5bea; --accent2: #0f766e; --accent-ink: #fff;
     --accent-soft: rgba(47,91,234,.09);
     --syn: #0a7a53; --syn-soft: rgba(10,122,83,.09); --ant: #c0354b; --ant-soft: rgba(192,53,75,.08);
-    --a: #0a7a53; --b: #2f5bea; --c: #7c3aed;
+    --a: #0a7a53; --b: #2f5bea; --c: #b45309;
     --shadow: 0 1px 2px rgba(20,24,40,.04), 0 10px 30px -18px rgba(20,24,40,.25);
     --shadow-lg: 0 2px 6px rgba(20,24,40,.05), 0 22px 44px -20px rgba(47,91,234,.4);
     --ease: cubic-bezier(.2,.8,.2,1);
     --sans: "Plus Jakarta Sans", system-ui, "Segoe UI", sans-serif;
     --serif: "Fraunces", Georgia, "Times New Roman", serif;
   }
-  @media (prefers-color-scheme: dark) {
-    :root {
+  :root { color-scheme: light; }
+  :root[data-theme="dark"] {
+      color-scheme: dark;
       --bg: #0b0d14; --card: rgba(23,26,40,.72); --solid: #171a28; --ink: #eceef6; --muted: #9da3bb;
-      --line: rgba(255,255,255,.08); --accent: #85a2ff; --accent2: #b794ff; --accent-ink: #0b0d14;
+      --line: rgba(255,255,255,.08); --accent: #85a2ff; --accent2: #4fd8c4; --accent-ink: #0b0d14;
       --accent-soft: rgba(133,162,255,.13);
       --syn: #5fdcaa; --syn-soft: rgba(95,220,170,.11); --ant: #ff8a98; --ant-soft: rgba(255,138,152,.11);
-      --a: #5fdcaa; --b: #85a2ff; --c: #c4a1ff;
+      --a: #5fdcaa; --b: #85a2ff; --c: #fbb86c;
       --shadow: 0 1px 2px rgba(0,0,0,.3), 0 12px 30px -18px rgba(0,0,0,.7);
       --shadow-lg: 0 2px 6px rgba(0,0,0,.3), 0 22px 44px -20px rgba(133,162,255,.35);
-    }
   }
   * { box-sizing: border-box; }
   html { -webkit-text-size-adjust: 100%; }
@@ -72,7 +80,9 @@
     font: 600 1.15rem var(--serif); background: linear-gradient(135deg, var(--accent), var(--accent2));
     box-shadow: 0 8px 20px -8px var(--accent); transition: transform .4s var(--ease); }
   .brand:hover .logo { transform: rotate(-8deg) scale(1.06); }
-  .brand h1 { font-size: 1.15rem; font-weight: 800; letter-spacing: -.01em; line-height: 1.1; }
+  .brand h1 { font-size: 1.35rem; font-weight: 800; letter-spacing: -.02em; line-height: 1.15; }
+  .brand .b1 { color: var(--accent); }
+  .brand .b2 { color: var(--accent2); }
   .brand small { color: var(--muted); font-size: .78rem; font-weight: 500; }
   nav { display: flex; gap: 4px; padding: 4px; border-radius: 999px; background: var(--card); border: 1px solid var(--line);
     backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); box-shadow: var(--shadow); }
@@ -82,6 +92,17 @@
   nav a[aria-current="page"] { color: #fff; background: linear-gradient(135deg, var(--accent), var(--accent2)); box-shadow: 0 6px 16px -8px var(--accent); }
   .count { min-width: 22px; padding: 0 7px; border-radius: 999px; font-size: .75rem; line-height: 20px; text-align: center;
     background: color-mix(in srgb, currentColor 16%, transparent); }
+
+  .theme-btn { order: 4; padding: 11px; }
+  .theme-btn .ico { width: 18px; height: 18px; transition: transform .45s var(--ease); }
+  .theme-btn:hover .ico { transform: rotate(35deg) scale(1.12); }
+  .top .brand { margin-right: auto; }
+  .top nav { order: 3; }
+  @media (max-width: 600px) {
+    .theme-btn { order: 1; }
+    .top nav { width: 100%; }
+    .top nav a { flex: 1; justify-content: center; }
+  }
 
   /* Kolom pencarian */
   .search { position: relative; display: flex; align-items: center; gap: 6px; padding: 6px 6px 6px 18px; border-radius: 20px;
@@ -107,12 +128,10 @@
     background: linear-gradient(110deg, transparent 30%, rgba(255,255,255,.45) 50%, transparent 70%); transition: transform .7s var(--ease); }
   button.primary:hover { color: #fff; box-shadow: 0 10px 24px -10px var(--accent); }
   button.primary:hover::after { transform: translateX(120%); }
-  @media (prefers-color-scheme: dark) {
-    nav a[aria-current="page"], button.primary, button.primary:hover { color: var(--accent-ink); }
-  }
+  :root[data-theme="dark"] :is(nav a[aria-current="page"], button.primary, button.primary:hover) { color: var(--accent-ink); }
   button.on { color: #9a6410; border-color: #f2c063; background: color-mix(in srgb, #f2c063 18%, var(--solid)); }
   button.on .ico { fill: currentColor; }
-  @media (prefers-color-scheme: dark) { button.on { color: #f5c96b; } }
+  :root[data-theme="dark"] button.on { color: #f5c96b; }
   .pop { animation: pop .4s var(--ease); }
   @keyframes pop { 40% { transform: scale(1.12); } }
   .icon-btn { padding: 8px; border-radius: 10px; }
@@ -165,7 +184,7 @@
   .syn .chip:hover { color: #fff; background: var(--syn); box-shadow: 0 8px 18px -10px var(--syn); }
   .ant .chip { color: var(--ant); background: var(--ant-soft); border-color: transparent; }
   .ant .chip:hover { color: #fff; background: var(--ant); box-shadow: 0 8px 18px -10px var(--ant); }
-  @media (prefers-color-scheme: dark) { .syn .chip:hover, .ant .chip:hover { color: var(--accent-ink); } }
+  :root[data-theme="dark"] :is(.syn, .ant) .chip:hover { color: var(--accent-ink); }
 
   .badge { display: inline-grid; place-items: center; min-width: 38px; height: 26px; padding: 0 8px; border-radius: 8px;
     font-size: .78rem; font-weight: 800; color: var(--b); background: color-mix(in srgb, var(--b) 12%, transparent);
@@ -188,7 +207,7 @@
   .tr { display: block; margin-top: 4px; color: var(--accent); font-style: normal; font-family: var(--sans); font-size: .93rem; animation: rise .4s var(--ease); }
 
   /* Beranda */
-  .home { text-align: center; padding: 34px 6px 8px; }
+  .home { text-align: center; padding: 34px 0 8px; }
   .home .eyebrow { margin-bottom: 12px; }
   .display { display: block; font: 600 clamp(2rem, 6vw, 3.3rem)/1.1 var(--serif); letter-spacing: -.025em; margin: 0 auto 14px; max-width: 16ch; }
   .display em { font-style: italic; background: linear-gradient(120deg, var(--accent), var(--accent2)); -webkit-background-clip: text; background-clip: text; color: transparent; padding-right: .08em; }
@@ -229,6 +248,28 @@
   .empty button { margin-top: 14px; }
   .foot { text-align: center; padding: 6px 10px; }
 
+  /* Kuis */
+  .modes { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; margin-top: 16px; }
+  button.mode { display: grid; justify-items: start; gap: 6px; text-align: left; padding: 18px; border-radius: 18px; }
+  button.mode:hover { transform: translateY(-4px); box-shadow: var(--shadow-lg); }
+  button.mode:disabled { cursor: not-allowed; transform: none; box-shadow: none; border-color: var(--line); color: var(--ink); }
+  .quiz { text-align: center; }
+  .quiz-top { display: flex; justify-content: space-between; align-items: center; }
+  .bar { height: 6px; border-radius: 99px; background: var(--line); margin: 12px 0 22px; overflow: hidden; }
+  .bar div { height: 100%; background: linear-gradient(90deg, var(--accent), var(--accent2)); }
+  .quiz .word { font-size: clamp(2.2rem, 8vw, 3.2rem); margin: 4px 0 20px; }
+  .choices { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+  button.choice { justify-content: center; padding: 16px 12px; font-size: 1rem; border-radius: 16px; overflow-wrap: anywhere; }
+  button.choice:disabled { cursor: default; transform: none; box-shadow: none; }
+  button.choice.correct { opacity: 1; color: var(--syn); border-color: var(--syn); background: var(--syn-soft); animation: pop .4s var(--ease); }
+  button.choice.wrong { opacity: 1; color: var(--ant); border-color: var(--ant); background: var(--ant-soft); animation: shake .4s; }
+  @keyframes shake { 25% { transform: translateX(-6px); } 75% { transform: translateX(6px); } }
+  .feedback { display: grid; justify-items: center; gap: 10px; margin-top: 18px; }
+  .verdict { display: flex; align-items: center; gap: 8px; font-weight: 700; }
+  .verdict.ok { color: var(--syn); }
+  .verdict.no { color: var(--ant); }
+  @media (max-width: 420px) { .choices { grid-template-columns: 1fr; } }
+
   @media (max-width: 520px) {
     main { padding: 16px 14px 60px; }
     .card { padding: 18px; border-radius: 20px; }
@@ -236,6 +277,23 @@
     .search button.primary { padding: 11px 14px; }
     nav a { padding: 7px 12px; }
   }
+  @media (max-width: 360px) {
+    nav a { padding: 7px 10px; gap: 5px; font-size: .82rem; }
+    nav a > .ico { display: none; }
+  }
+  /* Bentuk seragam: kontrol berbentuk pil, wadah 20px, kotak di dalamnya 16px */
+  button, button.primary, .search, .icon-btn, .tr-btn { border-radius: 999px; }
+  .card, .hero { border-radius: 20px; }
+  .tile, button.mode, button.choice, .saved, li { border-radius: 16px; }
+  .logo, .h-ico, .badge, li::before { border-radius: 10px; }
+  .search { padding-left: 22px; }
+  .top { gap: 10px; }
+  .icon-btn { flex: none; padding: 10px; }
+  .saved { padding-block: 12px; }
+  .saved + .saved { border-top: 1px dashed var(--line); border-radius: 0; }
+  .saved > div { flex: 1; min-width: 0; }
+  .saved .arti { flex-basis: 100%; color: var(--muted); font-size: .92rem; }
+
   @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after { animation: none !important; transition: none !important; }
   }
@@ -244,10 +302,12 @@
 <body>
 <main>
   <header class="top">
-    <a class="brand" href="#"><span class="logo" aria-hidden="true">Th</span><span><h1>Thesaurus</h1><small>Inggris · Indonesia</small></span></a>
+    <a class="brand" href="#"><span class="logo" aria-hidden="true">Ot</span><span><h1><span class="b1">ovian</span><span class="b2">thesaurus</span></h1><small>Inggris · Indonesia</small></span></a>
+    <button type="button" id="theme" class="theme-btn"></button>
     <nav aria-label="Menu">
       <a href="#" id="nav-search"><i data-icon="search"></i>Cari</a>
       <a href="#/saved" id="nav-saved">Kosakata</a>
+      <a href="#/quiz" id="nav-quiz"><i data-icon="sparkles"></i>Kuis</a>
     </nav>
   </header>
   <form id="form" class="search" role="search">
@@ -297,6 +357,8 @@ const ICONS = {
   eye: '<path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/>',
   rotate: '<path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/>',
   sparkles: '<path d="m12 3-1.9 5.8a2 2 0 0 1-1.3 1.3L3 12l5.8 1.9a2 2 0 0 1 1.3 1.3L12 21l1.9-5.8a2 2 0 0 1 1.3-1.3L21 12l-5.8-1.9a2 2 0 0 1-1.3-1.3Z"/>',
+  sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/>',
+  moon: '<path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/>',
   alert: '<circle cx="12" cy="12" r="10"/><path d="M12 8v4"/><path d="M12 16h.01"/>',
 };
 function icon(name) {
@@ -565,7 +627,7 @@ function showSaved() {
     const mark = el("span", { className: "status" + (item.known ? " ok" : "") }, item.known ? "hafal" : "belum hafal");
     status.set(item.word, mark);
     rows.append(el("div", { className: "saved" },
-      el("div", {}, chip(item.word), " ", el("span", {}, item.translation || ""), " ", mark),
+      el("div", {}, chip(item.word), mark, item.translation ? el("span", { className: "arti" }, item.translation) : null),
       el("button", { type: "button", className: "icon-btn", title: "Hapus", ariaLabel: "Hapus " + item.word, onclick: () => {
         if (!confirm("Hapus “" + item.word + "” dari daftar?")) return;
         storeSaved(loadSaved().filter(x => x.word !== item.word));
@@ -622,6 +684,216 @@ function showSaved() {
   render(stage, rows,
     el("p", { className: "muted foot" }, "Kata disimpan di browser ini saja. Menghapus data browser akan menghapus daftar."));
   start();
+}
+
+// ---------- Kuis ----------
+const QUIZ_LENGTH = 10;
+// Bank soal latihan, disusun tangan: kata|jenis|kelompok makna|sinonim|antonim.
+// Pengecoh tidak pernah diambil dari kelompok makna yang sama.
+const EXAM_BANK = `significant|adj|besar|important,notable|trivial,minor
+abundant|adj|jumlah|plentiful,ample|scarce
+scarce|adj|jumlah|rare,limited|plentiful,abundant
+increase|v|naik|raise,boost|decrease,reduce
+decrease|v|naik|decline,diminish|increase,raise
+expand|v|naik|enlarge,broaden|contract,shrink
+improve|v|baik|enhance,upgrade|worsen
+deteriorate|v|baik|worsen,degrade|improve
+mitigate|v|baik|alleviate,lessen|aggravate,intensify
+strengthen|v|kuat|reinforce,fortify|weaken
+accept|v|terima|receive,approve|reject,refuse
+reject|v|terima|refuse,dismiss|accept,approve
+prohibit|v|izin|forbid,ban|permit,allow
+permit|v|izin|allow,authorize|prohibit,forbid
+allocate|v|bagi|assign,distribute|withhold
+negotiate|v|runding|bargain,discuss|
+reimburse|v|uang|repay,refund|
+difficult|adj|sulit|hard,challenging|easy,simple
+complex|adj|sulit|complicated,intricate|simple,straightforward
+ancient|adj|waktu|old,antique|modern,recent
+modern|adj|waktu|contemporary,current|ancient,outdated
+temporary|adj|lama|brief,provisional|permanent,lasting
+permanent|adj|lama|enduring,everlasting|temporary
+rapid|adj|cepat|fast,swift|slow,gradual
+beneficial|adj|guna|helpful,advantageous|harmful,detrimental
+harmful|adj|guna|damaging,detrimental|harmless,beneficial
+profitable|adj|untung|lucrative,rewarding|unprofitable
+generous|adj|sifat|charitable,giving|stingy,selfish
+reluctant|adj|mau|unwilling,hesitant|willing,eager
+essential|adj|perlu|crucial,vital|unnecessary,optional
+comprehensive|adj|cakup|thorough,complete|partial,limited
+obvious|adj|jelas|evident,apparent|obscure,hidden
+accurate|adj|tepat|precise,correct|inaccurate,wrong
+flexible|adj|lentur|adaptable,pliable|rigid,inflexible
+rigid|adj|lentur|stiff,inflexible|flexible
+victory|n|menang|triumph,win|defeat,loss
+decline|n|turun|drop,downturn|rise,growth`.split("\n").map(line => {
+  const [word, pos, group, syn, ant] = line.split("|");
+  const items = text => text ? text.split(",").map(w => ({ word: w, tags: [pos] })) : [];
+  const data = { word, group, syn: items(syn), ant: items(ant) };
+  data.related = new Set([word, ...[...data.syn, ...data.ant].map(i => i.word)]);
+  return data;
+});
+const quizCache = new Map();
+
+function shuffle(list) {
+  const a = list.slice();
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+// Sumber sama dengan halaman pencarian: Datamuse dan Free Dictionary API.
+async function quizData(word) {
+  if (quizCache.has(word)) return quizCache.get(word);
+  const w = encodeURIComponent(word);
+  const [syn, ant, like, dict] = (await Promise.allSettled([
+    getJSON(MUSE + "words?rel_syn=" + w + "&md=fp&max=40"),
+    getJSON(MUSE + "words?rel_ant=" + w + "&md=fp&max=40"),
+    getJSON(MUSE + "words?ml=" + w + "&max=200"),
+    getJSON(DICT + w),
+  ])).map(r => r.status === "fulfilled" ? r.value : null);
+  const meanings = (Array.isArray(dict) ? dict : []).flatMap(e => e.meanings || []);
+  const fromDict = key => meanings.flatMap(m => (m[key] || []).concat((m.definitions || []).flatMap(d => d[key] || [])));
+  // Jawaban benar: utamakan kata yang dicantumkan kedua sumber, lalu yang ada di kamus.
+  const usable = (list, listed) => {
+    const clean = (list || []).filter(i => /^[a-z]+$/.test(i.word) && frequency(i) >= 1 &&
+      !i.word.includes(word) && !word.includes(i.word));
+    const both = clean.filter(i => listed.includes(i.word));
+    return both.length ? both : clean.filter(i => frequency(i) >= 5).slice(0, 3);
+  };
+  const data = {
+    word,
+    syn: usable(syn, fromDict("synonyms")).slice(0, 4),
+    ant: usable(ant, fromDict("antonyms")).slice(0, 3),
+    // Semua kata yang berkaitan, agar tidak dipakai sebagai pengecoh.
+    related: new Set([word, ...[...(syn || []), ...(ant || []), ...(like || [])].map(i => i.word), ...fromDict("synonyms"), ...fromDict("antonyms")].map(x => x.toLowerCase())),
+    synAll: new Set([...(syn || []).map(i => i.word), ...fromDict("synonyms")]),
+    antAll: new Set([...(ant || []).map(i => i.word), ...fromDict("antonyms")]),
+  };
+  if (syn || ant) quizCache.set(word, data); // jangan simpan hasil gagal
+  return data;
+}
+
+function buildQuestion(data, all) {
+  const types = shuffle(["syn", "ant"].filter(t => data[t].length));
+  for (const type of types) {
+    const answer = shuffle(data[type].slice(0, 3))[0];
+    const pos = (answer.tags || []).filter(t => ["n", "v", "adj", "adv"].includes(t));
+    // Pengecoh diambil dari sinonim/antonim kata lain, diutamakan yang jenis katanya sama.
+    const others = all.filter(d => d !== data && !(data.group && d.group === data.group))
+      .flatMap(d => [...d.syn, ...d.ant]).filter(i => !data.related.has(i.word));
+    const samePos = shuffle(others.filter(i => pos.some(p => i.tags?.includes(p))));
+    const wrong = unique([...samePos, ...shuffle(others)].map(i => i.word)).filter(x => x !== answer.word).slice(0, 3);
+    if (wrong.length === 3) return { type, word: data.word, answer: answer.word, options: shuffle([answer.word, ...wrong]) };
+  }
+  return null;
+}
+
+function meaningQuestion(item, saved) {
+  const wrong = shuffle(unique(saved.filter(x => x.translation && x.translation !== item.translation).map(x => x.translation))).slice(0, 3);
+  if (!item.translation || wrong.length < 3) return null;
+  const answer = item.translation.toLowerCase();
+  return { type: "id", word: item.word, answer, options: shuffle([answer, ...wrong]) };
+}
+
+function showQuiz() {
+  const saved = loadSaved();
+  const option = (title, text, name, onclick, disabled) => el("button", { type: "button", className: "mode", onclick, disabled },
+    el("span", { className: "h-ico" }, icon(name)), el("strong", {}, title), el("span", { className: "muted" }, text));
+  render(el("section", { className: "card" }, heading("Kuis kosakata", "sparkles"),
+    el("p", { className: "muted" }, "Pilihan ganda, paling banyak " + QUIZ_LENGTH + " soal sinonim dan antonim. Kata tersimpan bisa juga ditanya artinya (perlu minimal 4 terjemahan). Pilih sumber katanya."),
+    el("div", { className: "modes" },
+      option("Kata latihan ujian", "Kata yang sering dipelajari untuk IELTS, TOEFL, dan TOEIC. Bisa offline.", "list", () => startQuiz("exam")),
+      option("Kata tersimpan saya", saved.length ? saved.length + " kata tersimpan." : "Simpan kata dulu dari halaman Cari.",
+        "star", () => startQuiz("saved"), !saved.length))));
+}
+
+async function startQuiz(source) {
+  const mine = ++searchNo;
+  const saved = loadSaved();
+  let picked, all;
+  if (source === "exam") {
+    picked = shuffle(EXAM_BANK);
+    all = EXAM_BANK;
+  } else {
+    const words = shuffle(saved.map(x => x.word)).slice(0, QUIZ_LENGTH + 4);
+    render(el("section", { className: "card" }, el("p", { className: "muted" }, "Menyiapkan soal…"),
+      el("div", { className: "sk big" }), el("div", { className: "sk" }), el("div", { className: "sk" })));
+    picked = await Promise.all(words.map(quizData));
+    if (mine !== searchNo) return; // pengguna sudah pindah halaman
+    all = [...picked, ...EXAM_BANK.filter(d => !words.includes(d.word))]; // bank soal menambah pengecoh
+  }
+
+  const questions = [];
+  for (const data of picked) {
+    const item = source === "saved" ? saved.find(x => x.word === data.word) : null;
+    const byMeaning = item && meaningQuestion(item, saved);
+    const q = (byMeaning && Math.random() < 0.34 ? byMeaning : buildQuestion(data, all)) || byMeaning;
+    if (q) questions.push(q);
+    if (questions.length === QUIZ_LENGTH) break;
+  }
+  if (!questions.length) {
+    render(el("section", { className: "card empty" }, el("span", { className: "h-ico" }, icon("alert")),
+      el("p", {}, "Soal tidak bisa dibuat. Cek koneksi internet, atau simpan kata yang punya sinonim atau antonim."),
+      el("button", { type: "button", className: "primary", onclick: showQuiz }, icon("rotate"), "Kembali")));
+    return;
+  }
+  runQuiz(source, questions);
+}
+
+function runQuiz(source, questions) {
+  let index = 0, score = 0;
+  const missed = [];
+  const label = { syn: "Apa SINONIM dari kata ini?", ant: "Apa ANTONIM (lawan kata) dari kata ini?", id: "Apa ARTI kata ini?" };
+
+  const ask = () => {
+    const q = questions[index];
+    const feedback = el("div", { className: "feedback" });
+    const scoreText = el("span", { className: "muted" }, "Skor " + score);
+    const buttons = q.options.map(text => el("button", { type: "button", className: "choice" }, text));
+    buttons.forEach(btn => btn.onclick = () => {
+      const right = btn.textContent === q.answer;
+      if (right) score++; else missed.push(q);
+      scoreText.textContent = "Skor " + score;
+      buttons.forEach(b => {
+        b.disabled = true;
+        if (b.textContent === q.answer) b.classList.add("correct");
+      });
+      if (!right) btn.classList.add("wrong");
+      const next = el("button", { type: "button", className: "primary", onclick: () => { index++; index < questions.length ? ask() : finish(); } },
+        index + 1 < questions.length ? "Lanjut" : "Lihat skor");
+      feedback.append(
+        el("p", { className: right ? "verdict ok" : "verdict no" }, icon(right ? "check" : "x"), right ? "Benar!" : "Belum tepat. Jawabannya: " + q.answer),
+        q.type === "id" ? null : el("p", { className: "muted" }, "Terjemahkan jawaban:", translateButton(q.answer)),
+        next);
+      next.focus();
+    });
+    const bar = el("div", { className: "bar" }, el("div", { style: "width:" + (index / questions.length * 100) + "%" }));
+    render(el("section", { className: "card quiz" },
+      el("div", { className: "quiz-top" }, el("span", { className: "pill" }, "Soal " + (index + 1) + " dari " + questions.length),
+        scoreText),
+      bar,
+      el("p", { className: "muted" }, label[q.type]),
+      el("div", { className: "word" }, q.word),
+      el("div", { className: "choices" }, ...buttons),
+      feedback));
+  };
+
+  const finish = () => {
+    const review = missed.length ? el("section", { className: "card" }, heading("Perlu diulang", "rotate"),
+      ...missed.map(q => el("div", { className: "saved" }, el("div", {}, chip(q.word),
+        el("span", { className: "muted" }, { syn: "sinonim: ", ant: "antonim: ", id: "arti: " }[q.type] + q.answer))))) : null;
+    render(...[el("section", { className: "card flash" },
+      el("div", { className: "done" }, el("span", { className: "h-ico" }, icon("sparkles")), el("h2", {}, "Skor " + score + " / " + questions.length)),
+      el("p", { className: "muted" }, missed.length ? "Cek kata yang masih salah di bawah." : "Semua benar, mantap!"),
+      el("div", { className: "row" },
+        el("button", { type: "button", className: "primary", onclick: () => startQuiz(source) }, icon("rotate"), "Kuis baru"),
+        el("button", { type: "button", onclick: showQuiz }, "Ganti sumber"))), review].filter(Boolean));
+  };
+
+  ask();
 }
 
 function pronunciationCard(word, entries, museInfo) {
@@ -801,15 +1073,33 @@ $("q").addEventListener("input", () => {
 function fromHash() {
   let word = "";
   try { word = decodeURIComponent(location.hash.slice(1)).trim().toLowerCase(); } catch { /* hash rusak */ }
-  const saved = word === "/saved";
-  $("form").hidden = saved;
-  $("nav-saved").toggleAttribute("aria-current", saved);
-  $("nav-search").toggleAttribute("aria-current", !saved);
-  document.querySelector(saved ? "#nav-saved" : "#nav-search").setAttribute("aria-current", "page");
-  if (saved) { searchNo++; showSaved(); }
+  const page = word === "/saved" ? "saved" : word === "/quiz" ? "quiz" : "search";
+  $("form").hidden = page !== "search";
+  for (const name of ["search", "saved", "quiz"]) {
+    if (name === page) $("nav-" + name).setAttribute("aria-current", "page");
+    else $("nav-" + name).removeAttribute("aria-current");
+  }
+  if (page === "saved") { searchNo++; showSaved(); }
+  else if (page === "quiz") { searchNo++; showQuiz(); }
   else if (word) search(word);
   else { searchNo++; render(homeView()); $("q").value = ""; }
 }
+// ---------- Tema gelap/terang ----------
+function paintTheme() {
+  const dark = document.documentElement.dataset.theme === "dark";
+  const text = dark ? "Ganti ke tema terang" : "Ganti ke tema gelap";
+  $("theme").replaceChildren(icon(dark ? "sun" : "moon"));
+  $("theme").title = text;
+  $("theme").setAttribute("aria-label", text);
+}
+$("theme").onclick = () => {
+  const next = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
+  document.documentElement.dataset.theme = next;
+  try { localStorage.setItem("thesaurus.theme", next); } catch { /* pilihan tidak tersimpan */ }
+  paintTheme();
+};
+paintTheme();
+
 updateNav();
 if ("serviceWorker" in navigator && location.protocol.startsWith("http"))
   navigator.serviceWorker.register("sw.js").catch(() => { /* aplikasi tetap jalan tanpa mode offline */ });
