@@ -213,6 +213,7 @@
   .display em { font-style: italic; background: linear-gradient(120deg, var(--accent), var(--accent2)); -webkit-background-clip: text; background-clip: text; color: transparent; padding-right: .08em; }
   .lead { font-size: 1.02rem; max-width: 46ch; margin: 0 auto 22px; }
   .center { justify-content: center; }
+  .recent { display: grid; gap: 10px; margin-top: 26px; }
   .tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 14px; margin-top: 34px; text-align: left; }
   .tile { display: grid; gap: 6px; padding: 18px; border-radius: 18px; background: var(--card); border: 1px solid var(--line);
     backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); transition: transform .3s var(--ease), box-shadow .3s var(--ease), border-color .3s; }
@@ -387,6 +388,9 @@ function homeView() {
     el("h2", { className: "display" }, "Temukan kata yang tepat, ", el("em", {}, "lalu hafalkan.")),
     el("p", { className: "muted lead" }, "Sinonim, antonim, arti Bahasa Indonesia, kolokasi, dan flashcard dalam satu pencarian."),
     el("div", { className: "row center" }, el("span", { className: "muted" }, "Coba:"), ...tips.map(w => chip(w))),
+    loadRecent().length ? el("div", { className: "recent" },
+      el("p", { className: "muted" }, "Terakhir dicari (bisa dibuka lagi tanpa internet):"),
+      el("div", { className: "row center" }, ...loadRecent().map(w => chip(w)))) : null,
     el("div", { className: "tiles" },
       tile("swap", "Sinonim & antonim", "Dengan perkiraan level A1–C2."),
       tile("languages", "Arti Indonesia", "Terjemahkan kata, definisi, dan contoh."),
@@ -404,9 +408,76 @@ function skeleton(word) {
   ];
 }
 
-// Mengembalikan null jika kata tidak ada (404); melempar error jika layanan gagal.
+// ---------- Simpanan offline ----------
+// Jawaban layanan disimpan di perangkat: dipakai ulang selama 30 hari (hemat jatah API),
+// dan yang lebih lama tetap dipakai kalau internet atau layanannya gagal.
+const DATA_CACHE = "thesaurus-data-v1";
+const MAX_AGE = 30 * 24 * 60 * 60 * 1000;
+const MAX_ENTRIES = 3000;
+
 async function getJSON(url) {
-  const res = await fetch(url, { signal: AbortSignal.timeout(12000) });
+  if (url.includes("/sug?")) return fetchJSON(url); // saran ketik tidak disimpan
+  let cache, hit;
+  try {
+    cache = await caches.open(DATA_CACHE);
+    const res = await cache.match(url);
+    if (res) hit = { data: await res.json(), age: Date.now() - Number(res.headers.get("x-saved")) };
+  } catch { /* browser tanpa penyimpanan: langsung ke jaringan */ }
+  if (hit && hit.age < MAX_AGE) return hit.data;
+  try {
+    const data = await fetchJSON(url);
+    // Pesan "batas harian habis" dari layanan terjemahan jangan ikut tersimpan.
+    const usable = !url.includes("mymemory") ||
+      (Number(data?.responseStatus) === 200 && !String(data.responseData?.translatedText).startsWith("MYMEMORY WARNING"));
+    if (cache && usable)
+      await cache.put(url, new Response(JSON.stringify(data), { headers: { "x-saved": String(Date.now()) } })).catch(() => {});
+    return data;
+  } catch (e) {
+    if (hit) return hit.data;
+    throw e;
+  }
+}
+
+async function trimCache() {
+  try {
+    const cache = await caches.open(DATA_CACHE);
+    const keys = await cache.keys();
+    await Promise.all(keys.slice(0, Math.max(0, keys.length - MAX_ENTRIES)).map(k => cache.delete(k)));
+  } catch { /* tidak ada yang perlu dirapikan */ }
+}
+
+const RECENT = "thesaurus.recent.v1";
+function loadRecent() {
+  try {
+    const list = JSON.parse(localStorage.getItem(RECENT));
+    return Array.isArray(list) ? list : [];
+  } catch { return []; }
+}
+function addRecent(word) {
+  try { localStorage.setItem(RECENT, JSON.stringify([word, ...loadRecent().filter(w => w !== word)].slice(0, 20))); }
+  catch { /* riwayat tidak wajib */ }
+}
+
+// Jika API key Datamuse sudah diatur di server (lihat api/datamuse.mjs), permintaan lewat perantara.
+let proxyCheck;
+function useProxy() {
+  proxyCheck ??= location.protocol.startsWith("http")
+    ? fetch("api/datamuse?endpoint=status", { signal: AbortSignal.timeout(4000) })
+        .then(r => r.ok ? r.json() : null)
+        .then(d => d?.key === true)
+        .catch(() => { proxyCheck = undefined; return false; }) // sedang offline: cek lagi nanti
+    : Promise.resolve(false);
+  return proxyCheck;
+}
+
+// Mengembalikan null jika kata tidak ada (404); melempar error jika layanan gagal.
+async function fetchJSON(url) {
+  let target = url;
+  if (url.startsWith(MUSE) && await useProxy()) {
+    const u = new URL(url);
+    target = "api/datamuse?endpoint=" + u.pathname.slice(1) + "&" + u.search.slice(1);
+  }
+  const res = await fetch(target, { signal: AbortSignal.timeout(12000) });
   if (res.status === 404) return null;
   if (!res.ok) throw new Error("HTTP " + res.status);
   return res.json();
@@ -751,7 +822,7 @@ async function quizData(word) {
   const [syn, ant, like, dict] = (await Promise.allSettled([
     getJSON(MUSE + "words?rel_syn=" + w + "&md=fp&max=40"),
     getJSON(MUSE + "words?rel_ant=" + w + "&md=fp&max=40"),
-    getJSON(MUSE + "words?ml=" + w + "&max=200"),
+    getJSON(MUSE + "words?ml=" + w + "&md=f&max=200"),
     getJSON(DICT + w),
   ])).map(r => r.status === "fulfilled" ? r.value : null);
   const meanings = (Array.isArray(dict) ? dict : []).flatMap(e => e.meanings || []);
@@ -995,8 +1066,8 @@ async function search(word) {
   const results = await Promise.allSettled([
     getJSON(DICT + w),
     getJSON(MUSE + "words?sp=" + w + "&md=dfr&ipa=1&max=1"),
-    getJSON(MUSE + "words?rel_syn=" + w + "&md=f&max=40"),
-    getJSON(MUSE + "words?rel_ant=" + w + "&md=f&max=40"),
+    getJSON(MUSE + "words?rel_syn=" + w + "&md=fp&max=40"),
+    getJSON(MUSE + "words?rel_ant=" + w + "&md=fp&max=40"),
     getJSON(MUSE + "words?ml=" + w + "&md=f&max=200"),
     getJSON(MUSE + "words?rel_jjb=" + w + "&max=40"),
     getJSON(MUSE + "words?rel_jja=" + w + "&max=40"),
@@ -1013,11 +1084,13 @@ async function search(word) {
 
   if (!entries.length && !museInfo?.defs) {
     render(el("section", { className: "card empty" }, el("span", { className: "h-ico" }, icon("alert")), failed
-      ? "Gagal menghubungi sumber kamus. Cek koneksi internet lalu coba lagi."
+      ? "Gagal menghubungi sumber kamus. Cek koneksi internet. Tanpa internet, hanya kata yang pernah dicari yang bisa dibuka."
       : "Kata “" + word + "” tidak ditemukan. Cek ejaannya."));
     return;
   }
 
+  addRecent(word);
+  trimCache();
   const meanings = entries.flatMap(e => e.meanings || []);
   const fromDict = key => meanings.flatMap(m => (m[key] || []).concat((m.definitions || []).flatMap(d => d[key] || [])));
   const merge = (muse, key) => unique((muse || []).map(i => i.word).concat(fromDict(key))).filter(x => x !== word).slice(0, 30);

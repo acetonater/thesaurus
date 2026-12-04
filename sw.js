@@ -1,6 +1,6 @@
 // Menyimpan kerangka aplikasi agar bisa dibuka tanpa internet.
 // Jaringan didahulukan, jadi versi baru langsung terpakai saat online.
-const CACHE = "thesaurus-v4";
+const CACHE = "thesaurus-v5";
 const SHELL = ["./", "./manifest.webmanifest", "./icon-192.png", "./icon-512.png"];
 
 self.addEventListener("install", e => {
@@ -13,7 +13,8 @@ self.addEventListener("activate", e => {
 
 self.addEventListener("fetch", e => {
   const url = new URL(e.request.url);
-  if (e.request.method !== "GET" || url.origin !== location.origin) return; // API kamus tidak disimpan
+  // Jawaban API (termasuk perantara /api/) tidak disimpan di sini.
+  if (e.request.method !== "GET" || url.origin !== location.origin || url.pathname.startsWith("/api/")) return;
   e.respondWith(
     fetch(e.request)
       .then(res => {
