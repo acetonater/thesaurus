@@ -1,6 +1,6 @@
 // Menyimpan kerangka aplikasi agar bisa dibuka tanpa internet.
 // Jaringan didahulukan, jadi versi baru langsung terpakai saat online.
-const CACHE = "thesaurus-v1";
+const CACHE = "thesaurus-v2";
 const SHELL = ["./", "./manifest.webmanifest", "./icon-192.png", "./icon-512.png"];
 
 self.addEventListener("install", e => {

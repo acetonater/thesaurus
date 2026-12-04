@@ -8,65 +8,250 @@
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
 <meta name="theme-color" content="#1f5fbf">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500..700;1,9..144,500&family=Plus+Jakarta+Sans:wght@400..800&display=swap">
 <style>
+  /* Efek terinspirasi Magic UI (border beam, blur fade, shimmer); ikon dari Lucide (ISC). */
+  @property --angle { syntax: "<angle>"; initial-value: 0deg; inherits: false; }
   :root {
-    --bg: #f6f5f1; --card: #fff; --ink: #1d1d1f; --muted: #66666e;
-    --line: #e2e0d9; --accent: #1f5fbf; --accent-ink: #fff;
-    --syn: #e5f3e8; --ant: #fbe9e7;
+    --bg: #f5f6fb; --card: rgba(255,255,255,.8); --solid: #fff; --ink: #141726; --muted: #5d6276;
+    --line: rgba(20,24,40,.09); --accent: #2f5bea; --accent2: #8b5cf6; --accent-ink: #fff;
+    --accent-soft: rgba(47,91,234,.09);
+    --syn: #0a7a53; --syn-soft: rgba(10,122,83,.09); --ant: #c0354b; --ant-soft: rgba(192,53,75,.08);
+    --a: #0a7a53; --b: #2f5bea; --c: #7c3aed;
+    --shadow: 0 1px 2px rgba(20,24,40,.04), 0 10px 30px -18px rgba(20,24,40,.25);
+    --shadow-lg: 0 2px 6px rgba(20,24,40,.05), 0 22px 44px -20px rgba(47,91,234,.4);
+    --ease: cubic-bezier(.2,.8,.2,1);
+    --sans: "Plus Jakarta Sans", system-ui, "Segoe UI", sans-serif;
+    --serif: "Fraunces", Georgia, "Times New Roman", serif;
   }
   @media (prefers-color-scheme: dark) {
     :root {
-      --bg: #151517; --card: #1f1f23; --ink: #ececef; --muted: #a0a0aa;
-      --line: #33333a; --accent: #7fb0ff; --accent-ink: #10131a;
-      --syn: #1d3324; --ant: #3a2220;
+      --bg: #0b0d14; --card: rgba(23,26,40,.72); --solid: #171a28; --ink: #eceef6; --muted: #9da3bb;
+      --line: rgba(255,255,255,.08); --accent: #85a2ff; --accent2: #b794ff; --accent-ink: #0b0d14;
+      --accent-soft: rgba(133,162,255,.13);
+      --syn: #5fdcaa; --syn-soft: rgba(95,220,170,.11); --ant: #ff8a98; --ant-soft: rgba(255,138,152,.11);
+      --a: #5fdcaa; --b: #85a2ff; --c: #c4a1ff;
+      --shadow: 0 1px 2px rgba(0,0,0,.3), 0 12px 30px -18px rgba(0,0,0,.7);
+      --shadow-lg: 0 2px 6px rgba(0,0,0,.3), 0 22px 44px -20px rgba(133,162,255,.35);
     }
   }
   * { box-sizing: border-box; }
-  body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.55 system-ui, "Segoe UI", sans-serif; }
-  main { max-width: 820px; margin: 0 auto; padding: 28px 16px 60px; }
+  html { -webkit-text-size-adjust: 100%; }
+  body { margin: 0; min-height: 100vh; background: var(--bg); color: var(--ink); font: 16px/1.6 var(--sans); -webkit-font-smoothing: antialiased; }
+  /* Latar aurora + titik memudar */
+  body::before, body::after { content: ""; position: fixed; inset: 0; pointer-events: none; z-index: -1; }
+  body::before {
+    background:
+      radial-gradient(40vw 40vw at 10% -5%, color-mix(in srgb, var(--accent) 22%, transparent), transparent 70%),
+      radial-gradient(35vw 35vw at 95% 10%, color-mix(in srgb, var(--accent2) 20%, transparent), transparent 70%),
+      radial-gradient(45vw 30vw at 60% 110%, color-mix(in srgb, var(--syn) 12%, transparent), transparent 70%);
+    filter: blur(20px); animation: drift 22s ease-in-out infinite alternate;
+  }
+  body::after {
+    background-image: radial-gradient(color-mix(in srgb, var(--ink) 14%, transparent) 1px, transparent 1px);
+    background-size: 22px 22px;
+    -webkit-mask-image: radial-gradient(ellipse at 50% 0%, #000 0%, transparent 65%);
+            mask-image: radial-gradient(ellipse at 50% 0%, #000 0%, transparent 65%);
+  }
+  @keyframes drift { to { transform: translate3d(0, 3vh, 0) scale(1.08); } }
+
+  main { max-width: 980px; margin: 0 auto; padding: 22px 18px 72px; }
+  h1, h2, h3, p { margin: 0; }
   form[hidden] { display: none; }
-  h1 { margin: 0 0 14px; font-size: 1.4rem; }
-  h2 { margin: 0 0 10px; font-size: 1.05rem; }
-  h3 { margin: 14px 0 6px; font-size: .95rem; color: var(--accent); font-style: italic; }
-  form { display: flex; gap: 8px; }
-  input { flex: 1; min-width: 0; padding: 12px 14px; font: inherit; border: 1px solid var(--line); border-radius: 10px; background: var(--card); color: var(--ink); }
-  button { font: inherit; cursor: pointer; border-radius: 10px; border: 1px solid var(--line); background: var(--card); color: var(--ink); padding: 8px 14px; }
-  button.primary { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); font-weight: 600; }
-  button:focus-visible, input:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-  .card { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 18px; margin-top: 14px; }
-  .word { font-size: 2rem; font-weight: 700; margin-right: 10px; overflow-wrap: anywhere; }
-  .ipa { color: var(--muted); font-size: 1.1rem; }
+  .ico { width: 1.05em; height: 1.05em; flex: none; }
+  a { color: inherit; }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 10px; }
+  .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+  /* Header */
+  .top { display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap; margin-bottom: 22px; }
+  .brand { display: flex; align-items: center; gap: 12px; text-decoration: none; }
+  .logo { display: grid; place-items: center; width: 42px; height: 42px; border-radius: 13px; color: #fff;
+    font: 600 1.15rem var(--serif); background: linear-gradient(135deg, var(--accent), var(--accent2));
+    box-shadow: 0 8px 20px -8px var(--accent); transition: transform .4s var(--ease); }
+  .brand:hover .logo { transform: rotate(-8deg) scale(1.06); }
+  .brand h1 { font-size: 1.15rem; font-weight: 800; letter-spacing: -.01em; line-height: 1.1; }
+  .brand small { color: var(--muted); font-size: .78rem; font-weight: 500; }
+  nav { display: flex; gap: 4px; padding: 4px; border-radius: 999px; background: var(--card); border: 1px solid var(--line);
+    backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); box-shadow: var(--shadow); }
+  nav a { display: inline-flex; align-items: center; gap: 7px; text-decoration: none; color: var(--muted); font-weight: 600; font-size: .9rem;
+    padding: 8px 15px; border-radius: 999px; transition: color .2s, background .25s var(--ease); }
+  nav a:hover { color: var(--ink); background: var(--accent-soft); }
+  nav a[aria-current="page"] { color: #fff; background: linear-gradient(135deg, var(--accent), var(--accent2)); box-shadow: 0 6px 16px -8px var(--accent); }
+  .count { min-width: 22px; padding: 0 7px; border-radius: 999px; font-size: .75rem; line-height: 20px; text-align: center;
+    background: color-mix(in srgb, currentColor 16%, transparent); }
+
+  /* Kolom pencarian */
+  .search { position: relative; display: flex; align-items: center; gap: 6px; padding: 6px 6px 6px 18px; border-radius: 20px;
+    background: var(--solid); border: 1px solid var(--line); box-shadow: var(--shadow);
+    transition: border-color .25s, box-shadow .3s var(--ease), transform .3s var(--ease); }
+  .search:hover { border-color: color-mix(in srgb, var(--accent) 35%, var(--line)); }
+  .search:focus-within { border-color: var(--accent); box-shadow: 0 0 0 5px var(--accent-soft), var(--shadow-lg); transform: translateY(-1px); }
+  .search > .ico { color: var(--muted); width: 20px; height: 20px; transition: color .2s, transform .3s var(--ease); }
+  .search:focus-within > .ico { color: var(--accent); transform: scale(1.1); }
+  .search input { flex: 1; min-width: 0; border: 0; outline: 0; background: transparent; color: var(--ink); font: 500 1.08rem var(--sans); padding: 12px 6px; }
+  .search input::placeholder { color: var(--muted); opacity: .8; }
+
+  /* Tombol */
+  button { font: 600 .9rem var(--sans); cursor: pointer; color: var(--ink); background: var(--solid); border: 1px solid var(--line);
+    border-radius: 12px; padding: 9px 15px; display: inline-flex; align-items: center; gap: 8px;
+    transition: transform .2s var(--ease), border-color .2s, color .2s, background .2s, box-shadow .25s var(--ease); }
+  button:hover { border-color: var(--accent); color: var(--accent); transform: translateY(-1px); box-shadow: 0 8px 18px -12px var(--accent); }
+  button:active { transform: translateY(0) scale(.97); }
+  button:disabled { opacity: .55; cursor: progress; }
+  button.primary { position: relative; overflow: hidden; color: #fff; border-color: transparent;
+    background: linear-gradient(135deg, var(--accent), var(--accent2)); padding: 11px 20px; border-radius: 14px; }
+  button.primary::after { content: ""; position: absolute; inset: 0; transform: translateX(-120%);
+    background: linear-gradient(110deg, transparent 30%, rgba(255,255,255,.45) 50%, transparent 70%); transition: transform .7s var(--ease); }
+  button.primary:hover { color: #fff; box-shadow: 0 10px 24px -10px var(--accent); }
+  button.primary:hover::after { transform: translateX(120%); }
+  @media (prefers-color-scheme: dark) {
+    nav a[aria-current="page"], button.primary, button.primary:hover { color: var(--accent-ink); }
+  }
+  button.on { color: #9a6410; border-color: #f2c063; background: color-mix(in srgb, #f2c063 18%, var(--solid)); }
+  button.on .ico { fill: currentColor; }
+  @media (prefers-color-scheme: dark) { button.on { color: #f5c96b; } }
+  .pop { animation: pop .4s var(--ease); }
+  @keyframes pop { 40% { transform: scale(1.12); } }
+  .icon-btn { padding: 8px; border-radius: 10px; }
+  .icon-btn:hover { color: var(--ant); border-color: var(--ant); box-shadow: none; }
+
+  /* Tata letak hasil */
+  #out { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; margin-top: 18px; }
+  #out > * { grid-column: 1 / -1; animation: rise .6s var(--ease) both; animation-delay: calc(var(--i, 0) * 60ms); }
+  #out > .half { grid-column: auto; }
+  @media (max-width: 720px) { #out > .half { grid-column: 1 / -1; } }
+  @keyframes rise { from { opacity: 0; transform: translateY(16px); filter: blur(6px); } to { opacity: 1; transform: none; filter: none; } }
+
+  .card { position: relative; background: var(--card); border: 1px solid var(--line); border-radius: 22px; padding: 22px;
+    backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); box-shadow: var(--shadow);
+    transition: box-shadow .35s var(--ease), border-color .35s; }
+  .card:hover { box-shadow: var(--shadow-lg); border-color: color-mix(in srgb, var(--accent) 22%, var(--line)); }
+  h2 { display: flex; align-items: center; gap: 11px; font-size: 1.02rem; font-weight: 700; letter-spacing: -.01em; margin-bottom: 14px; }
+  .h-ico { display: grid; place-items: center; width: 32px; height: 32px; border-radius: 10px; flex: none;
+    color: var(--accent); background: var(--accent-soft); transition: transform .35s var(--ease); }
+  .h-ico .ico { width: 17px; height: 17px; }
+  .card:hover .h-ico, .tile:hover .h-ico { transform: rotate(-6deg) scale(1.08); }
+  .syn .h-ico { color: var(--syn); background: var(--syn-soft); }
+  .ant .h-ico { color: var(--ant); background: var(--ant-soft); }
+  h3 { display: inline-block; margin: 18px 0 10px; padding: 3px 11px; border-radius: 999px; font-size: .72rem; font-weight: 700;
+    letter-spacing: .08em; text-transform: uppercase; color: var(--accent); background: var(--accent-soft); }
+  h2 + h3 { margin-top: 0; }
+  .muted { color: var(--muted); font-size: .88rem; }
+  .card > p.muted { margin-top: 14px; }
   .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
-  .chip { border-radius: 999px; padding: 4px 12px; font-size: .92rem; }
-  .chip small { color: var(--muted); margin-left: 6px; }
-  .syn .chip { background: var(--syn); }
-  .ant .chip { background: var(--ant); }
-  .badge { display: inline-block; min-width: 34px; text-align: center; font-size: .8rem; font-weight: 700; border: 1px solid var(--accent); color: var(--accent); border-radius: 6px; padding: 0 6px; }
-  .level { display: flex; gap: 12px; padding: 10px 0; border-top: 1px solid var(--line); }
-  .level .badge { height: 24px; line-height: 22px; }
-  .muted { color: var(--muted); font-size: .9rem; }
-  ol { margin: 0; padding-left: 22px; }
-  li { margin-bottom: 8px; }
-  .example { color: var(--muted); font-style: italic; }
-  nav { display: flex; gap: 8px; margin-bottom: 14px; }
-  nav a { text-decoration: none; color: var(--ink); border: 1px solid var(--line); border-radius: 999px; padding: 4px 14px; background: var(--card); }
-  nav a[aria-current="page"] { border-color: var(--accent); color: var(--accent); font-weight: 600; }
-  .tr-btn { font-size: .75rem; padding: 0 8px; margin-left: 8px; border-radius: 6px; font-style: normal; }
-  .tr { display: block; color: var(--accent); font-style: normal; font-size: .95rem; }
-  .meaning-id { font-size: 1.2rem; margin: 0; }
-  .flash { text-align: center; padding: 30px 18px; }
-  .flash .row { justify-content: center; margin-top: 12px; }
-  .saved { display: flex; gap: 10px; align-items: center; justify-content: space-between; border-top: 1px solid var(--line); padding: 8px 0; }
+
+  /* Kartu kata utama: border beam */
+  .hero { padding: 28px; overflow: hidden; }
+  .hero::before { content: ""; position: absolute; inset: 0; border-radius: inherit; padding: 1.5px; pointer-events: none;
+    background: conic-gradient(from var(--angle), transparent 0 65%, var(--accent) 80%, var(--accent2) 92%, transparent);
+    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor;
+            mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+    animation: beam 7s linear infinite; }
+  @keyframes beam { to { --angle: 360deg; } }
+  .eyebrow { color: var(--accent); font-size: .74rem; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; margin-bottom: 6px; }
+  .headword { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 14px; margin-bottom: 18px; }
+  .word { font: 600 clamp(2.5rem, 8vw, 3.8rem)/1.1 var(--serif); letter-spacing: -.025em; overflow-wrap: anywhere; padding-bottom: .05em;
+    background: linear-gradient(120deg, var(--ink) 35%, var(--accent) 75%, var(--accent2)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .ipa { color: var(--muted); font-size: 1.08rem; font-family: "Segoe UI", "Noto Sans", "Lucida Sans Unicode", sans-serif; }
+
+  /* Chip kata */
+  .chip { padding: 6px 14px; border-radius: 999px; font-weight: 500; font-size: .92rem; background: var(--solid); }
+  .chip:hover { transform: translateY(-2px); background: var(--accent-soft); }
+  .chip small { font-size: .68rem; font-weight: 700; opacity: .7; }
+  .syn .chip { color: var(--syn); background: var(--syn-soft); border-color: transparent; }
+  .syn .chip:hover { color: #fff; background: var(--syn); box-shadow: 0 8px 18px -10px var(--syn); }
+  .ant .chip { color: var(--ant); background: var(--ant-soft); border-color: transparent; }
+  .ant .chip:hover { color: #fff; background: var(--ant); box-shadow: 0 8px 18px -10px var(--ant); }
+  @media (prefers-color-scheme: dark) { .syn .chip:hover, .ant .chip:hover { color: var(--accent-ink); } }
+
+  .badge { display: inline-grid; place-items: center; min-width: 38px; height: 26px; padding: 0 8px; border-radius: 8px;
+    font-size: .78rem; font-weight: 800; color: var(--b); background: color-mix(in srgb, var(--b) 12%, transparent);
+    border: 1px solid color-mix(in srgb, var(--b) 30%, transparent); align-self: center; }
+  .lv-A { color: var(--a); background: color-mix(in srgb, var(--a) 12%, transparent); border-color: color-mix(in srgb, var(--a) 30%, transparent); }
+  .lv-C { color: var(--c); background: color-mix(in srgb, var(--c) 12%, transparent); border-color: color-mix(in srgb, var(--c) 30%, transparent); }
+  .level { display: grid; grid-template-columns: 46px 1fr; gap: 12px; align-items: start; padding: 12px 0; border-top: 1px dashed var(--line); }
+
+  /* Arti, definisi, contoh */
+  .meaning { background: linear-gradient(135deg, color-mix(in srgb, var(--accent) 9%, var(--card)), color-mix(in srgb, var(--accent2) 7%, var(--card))); }
+  .meaning-id { font: 600 1.4rem/1.35 var(--serif); }
+  ol { margin: 0; padding-left: 0; list-style: none; counter-reset: n; }
+  li { counter-increment: n; position: relative; padding: 8px 10px 8px 42px; margin: 0 -10px 2px; border-radius: 12px; transition: background .2s; }
+  li::before { content: counter(n); position: absolute; left: 10px; top: 9px; width: 22px; height: 22px; border-radius: 7px;
+    display: grid; place-items: center; font-size: .72rem; font-weight: 800; color: var(--accent); background: var(--accent-soft); }
+  li:hover { background: var(--accent-soft); }
+  .example { font: italic 1.02rem/1.55 var(--serif); }
+  .tr-btn { margin-left: 8px; padding: 2px 8px; gap: 4px; font-size: .7rem; border-radius: 7px; vertical-align: 2px; letter-spacing: .04em; }
+  .tr-btn .ico { width: 12px; height: 12px; }
+  .tr { display: block; margin-top: 4px; color: var(--accent); font-style: normal; font-family: var(--sans); font-size: .93rem; animation: rise .4s var(--ease); }
+
+  /* Beranda */
+  .home { text-align: center; padding: 34px 6px 8px; }
+  .home .eyebrow { margin-bottom: 12px; }
+  .display { display: block; font: 600 clamp(2rem, 6vw, 3.3rem)/1.1 var(--serif); letter-spacing: -.025em; margin: 0 auto 14px; max-width: 16ch; }
+  .display em { font-style: italic; background: linear-gradient(120deg, var(--accent), var(--accent2)); -webkit-background-clip: text; background-clip: text; color: transparent; padding-right: .08em; }
+  .lead { font-size: 1.02rem; max-width: 46ch; margin: 0 auto 22px; }
+  .center { justify-content: center; }
+  .tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 14px; margin-top: 34px; text-align: left; }
+  .tile { display: grid; gap: 6px; padding: 18px; border-radius: 18px; background: var(--card); border: 1px solid var(--line);
+    backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); transition: transform .3s var(--ease), box-shadow .3s var(--ease), border-color .3s; }
+  .tile:hover { transform: translateY(-4px); box-shadow: var(--shadow-lg); border-color: color-mix(in srgb, var(--accent) 30%, var(--line)); }
+  .tile .h-ico { margin-bottom: 6px; }
+
+  /* Loading */
+  .sk { height: 14px; border-radius: 8px; margin: 10px 0; background: linear-gradient(90deg, var(--line) 25%, var(--accent-soft) 50%, var(--line) 75%);
+    background-size: 200% 100%; animation: shimmer 1.3s linear infinite; }
+  .sk.big { height: 46px; width: 45%; border-radius: 12px; }
+  @keyframes shimmer { to { background-position: -200% 0; } }
+
+  /* Flashcard dan daftar */
+  #out > .flash.flip { animation: flip .5s var(--ease) both; }
+  @keyframes flip { from { opacity: 0; transform: perspective(900px) rotateY(-70deg); } to { opacity: 1; transform: none; } }
+  .flash { min-height: 330px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; text-align: center; padding: 34px 22px; }
+  .flash .word { font-size: clamp(2.4rem, 9vw, 3.4rem); }
+  .flash .row { justify-content: center; margin-top: 6px; }
+  .flash p { max-width: 60ch; }
+  .pill { display: inline-block; padding: 4px 12px; border-radius: 999px; font-size: .78rem; font-weight: 700; color: var(--accent); background: var(--accent-soft); }
+  .done .h-ico { width: 56px; height: 56px; border-radius: 18px; margin: 0 auto 10px; }
+  .done .h-ico .ico { width: 28px; height: 28px; }
+  .done h2 { display: block; margin: 0; font: 600 1.6rem var(--serif); }
+  .saved { display: flex; gap: 10px; align-items: center; justify-content: space-between; padding: 8px 10px; margin: 0 -10px; border-radius: 14px; transition: background .2s; }
+  .saved:hover { background: var(--accent-soft); }
+  .saved > div { display: flex; flex-wrap: wrap; gap: 6px 10px; align-items: center; }
+  .status { font-size: .72rem; font-weight: 700; padding: 2px 9px; border-radius: 999px; color: var(--muted); background: var(--line); }
+  .status.ok { color: var(--syn); background: var(--syn-soft); }
+  .empty { text-align: center; padding: 44px 22px; display: grid; justify-items: center; gap: 6px; }
+  .empty .h-ico { width: 56px; height: 56px; border-radius: 18px; margin-bottom: 8px; }
+  .empty .h-ico .ico { width: 26px; height: 26px; }
+  .empty h2 { margin: 0; }
+  .empty button { margin-top: 14px; }
+  .foot { text-align: center; padding: 6px 10px; }
+
+  @media (max-width: 520px) {
+    main { padding: 16px 14px 60px; }
+    .card { padding: 18px; border-radius: 20px; }
+    .hero { padding: 22px; }
+    .search button.primary { padding: 11px 14px; }
+    nav a { padding: 7px 12px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation: none !important; transition: none !important; }
+  }
 </style>
 </head>
 <body>
 <main>
-  <h1>📚 Thesaurus Inggris</h1>
-  <nav>
-    <a href="#" id="nav-search">Cari kata</a>
-    <a href="#/saved" id="nav-saved">Kosakata saya</a>
-  </nav>
-  <form id="form">
+  <header class="top">
+    <a class="brand" href="#"><span class="logo" aria-hidden="true">Th</span><span><h1>Thesaurus</h1><small>Inggris · Indonesia</small></span></a>
+    <nav aria-label="Menu">
+      <a href="#" id="nav-search"><i data-icon="search"></i>Cari</a>
+      <a href="#/saved" id="nav-saved">Kosakata</a>
+    </nav>
+  </header>
+  <form id="form" class="search" role="search">
+    <i data-icon="search"></i>
     <input id="q" list="suggest" placeholder="Ketik kata bahasa Inggris, mis. happy" autocomplete="off" autofocus aria-label="Kata yang dicari">
     <datalist id="suggest"></datalist>
     <button class="primary" type="submit">Cari</button>
@@ -90,6 +275,71 @@ function el(tag, attrs = {}, ...kids) {
   Object.assign(node, attrs);
   node.append(...kids.filter(k => k !== null && k !== undefined && k !== false));
   return node;
+}
+
+// Ikon dari Lucide (lucide.dev, lisensi ISC)
+const ICONS = {
+  search: '<circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>',
+  volume: '<path d="M11 5 6 9H2v6h4l5 4V5z"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/>',
+  star: '<polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>',
+  languages: '<path d="m5 8 6 6"/><path d="m4 14 6-6 2-3"/><path d="M2 5h12"/><path d="M7 2h1"/><path d="m22 22-5-10-5 10"/><path d="M14 18h6"/>',
+  equal: '<line x1="5" x2="19" y1="9" y2="9"/><line x1="5" x2="19" y1="15" y2="15"/>',
+  swap: '<path d="M8 3 4 7l4 4"/><path d="M4 7h16"/><path d="m16 21 4-4-4-4"/><path d="M20 17H4"/>',
+  list: '<path d="M8 6h13"/><path d="M8 12h13"/><path d="M8 18h13"/><path d="M3 6h.01"/><path d="M3 12h.01"/><path d="M3 18h.01"/>',
+  quote: '<path d="M3 21c3 0 7-1 7-8V5c0-1.25-.76-2-2-2H4c-1.25 0-2 .75-2 2v6c0 1.25.75 2 2 2h3c0 3-1 5-4 5z"/><path d="M15 21c3 0 7-1 7-8V5c0-1.25-.76-2-2-2h-4c-1.25 0-2 .75-2 2v6c0 1.25.75 2 2 2h3c0 3-1 5-4 5z"/>',
+  link: '<path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/>',
+  branch: '<line x1="6" x2="6" y1="3" y2="15"/><circle cx="18" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M18 9a9 9 0 0 1-9 9"/>',
+  chart: '<path d="M3 3v18h18"/><path d="M18 17V9"/><path d="M13 17V5"/><path d="M8 17v-3"/>',
+  layers: '<path d="m12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83Z"/><path d="m22 17.65-9.17 4.16a2 2 0 0 1-1.66 0L2 17.65"/><path d="m22 12.65-9.17 4.16a2 2 0 0 1-1.66 0L2 12.65"/>',
+  trash: '<path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/>',
+  check: '<path d="M20 6 9 17l-5-5"/>',
+  x: '<path d="M18 6 6 18"/><path d="m6 6 12 12"/>',
+  eye: '<path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/>',
+  rotate: '<path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/>',
+  sparkles: '<path d="m12 3-1.9 5.8a2 2 0 0 1-1.3 1.3L3 12l5.8 1.9a2 2 0 0 1 1.3 1.3L12 21l1.9-5.8a2 2 0 0 1 1.3-1.3L21 12l-5.8-1.9a2 2 0 0 1-1.3-1.3Z"/>',
+  alert: '<circle cx="12" cy="12" r="10"/><path d="M12 8v4"/><path d="M12 16h.01"/>',
+};
+function icon(name) {
+  const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+  for (const [k, v] of Object.entries({ viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", "stroke-width": 2,
+    "stroke-linecap": "round", "stroke-linejoin": "round", "aria-hidden": "true", class: "ico" })) svg.setAttribute(k, v);
+  svg.innerHTML = ICONS[name];
+  return svg;
+}
+document.querySelectorAll("i[data-icon]").forEach(n => n.replaceWith(icon(n.dataset.icon)));
+
+const heading = (text, name) => el("h2", {}, el("span", { className: "h-ico" }, icon(name)), text);
+
+// Tampilkan isi baru dengan animasi muncul bergantian.
+function render(...nodes) {
+  nodes.forEach((n, i) => n.style?.setProperty("--i", Math.min(i, 10)));
+  out.replaceChildren(...nodes);
+}
+
+function homeView() {
+  const tips = ["significant", "mitigate", "sustainable", "itinerary", "reimburse", "phenomenon", "negotiate", "comprehensive"];
+  const tile = (name, title, text) => el("div", { className: "tile" },
+    el("span", { className: "h-ico" }, icon(name)), el("strong", {}, title), el("span", { className: "muted" }, text));
+  return el("section", { className: "home" },
+    el("p", { className: "eyebrow" }, "IELTS · TOEFL · TOEIC"),
+    el("h2", { className: "display" }, "Temukan kata yang tepat, ", el("em", {}, "lalu hafalkan.")),
+    el("p", { className: "muted lead" }, "Sinonim, antonim, arti Bahasa Indonesia, kolokasi, dan flashcard dalam satu pencarian."),
+    el("div", { className: "row center" }, el("span", { className: "muted" }, "Coba:"), ...tips.map(w => chip(w))),
+    el("div", { className: "tiles" },
+      tile("swap", "Sinonim & antonim", "Dengan perkiraan level A1–C2."),
+      tile("languages", "Arti Indonesia", "Terjemahkan kata, definisi, dan contoh."),
+      tile("layers", "Flashcard", "Simpan kata, ulangi sampai hafal.")));
+}
+
+function skeleton(word) {
+  const lines = (...w) => w.map(x => el("div", { className: "sk", style: "width:" + x + "%" }));
+  return [
+    el("section", { className: "card hero" }, el("p", { className: "sr-only" }, "Mencari “" + word + "”…"),
+      el("div", { className: "sk big" }), ...lines(30, 22)),
+    el("section", { className: "card half" }, ...lines(35, 90, 70)),
+    el("section", { className: "card half" }, ...lines(35, 80, 60)),
+    el("section", { className: "card" }, ...lines(25, 95, 85, 60)),
+  ];
 }
 
 // Mengembalikan null jika kata tidak ada (404); melempar error jika layanan gagal.
@@ -155,7 +405,7 @@ async function translate(text) {
 
 function translateButton(text) {
   const box = el("span", {});
-  const btn = el("button", { type: "button", className: "tr-btn", title: "Terjemahkan ke Bahasa Indonesia" }, "ID");
+  const btn = el("button", { type: "button", className: "tr-btn", title: "Terjemahkan ke Bahasa Indonesia" }, icon("languages"), "ID");
   btn.onclick = async () => {
     btn.disabled = true;
     try {
@@ -174,8 +424,8 @@ function translateButton(text) {
 
 function meaningCard(word) {
   const body = el("p", { className: "meaning-id" }, "Menerjemahkan…");
-  const card = el("section", { className: "card" }, el("h2", {}, "Arti (Bahasa Indonesia)"), body,
-    el("span", { className: "muted" }, "Terjemahan mesin, bisa keliru dan tidak membedakan jenis kata. Tekan tombol ID di definisi atau contoh untuk menerjemahkannya."));
+  const card = el("section", { className: "card meaning" }, heading("Arti dalam Bahasa Indonesia", "languages"), body,
+    el("p", { className: "muted" }, "Terjemahan mesin, bisa keliru dan tidak membedakan jenis kata. Tekan tombol ID di definisi atau contoh untuk menerjemahkannya."));
   translate(word).then(t => {
     body.textContent = t.options.length ? t.options.join(", ") : "Tidak ada padanan. Terjemahkan definisinya di bawah.";
     if (t.options.length) updateSaved(word, { translation: t.options.join(", ") });
@@ -202,13 +452,18 @@ function updateSaved(word, changes) {
   if (item) { Object.assign(item, changes); storeSaved(list); }
 }
 function updateNav() {
-  $("nav-saved").textContent = "Kosakata saya (" + loadSaved().length + ")";
+  $("nav-saved").replaceChildren(icon("layers"), "Kosakata", el("span", { className: "count" }, String(loadSaved().length)));
 }
 
 function saveButton(data) {
   const btn = el("button", { type: "button" });
   const isSaved = () => loadSaved().some(x => x.word === data.word);
-  const paint = () => { btn.textContent = isSaved() ? "★ Tersimpan" : "☆ Simpan kata"; btn.setAttribute("aria-pressed", isSaved()); };
+  const paint = () => {
+    btn.replaceChildren(icon("star"), isSaved() ? "Tersimpan" : "Simpan kata");
+    btn.classList.toggle("on", isSaved());
+    btn.setAttribute("aria-pressed", isSaved());
+  };
+  btn.addEventListener("animationend", () => btn.classList.remove("pop"));
   btn.onclick = () => {
     const list = loadSaved();
     if (isSaved()) storeSaved(list.filter(x => x.word !== data.word));
@@ -217,6 +472,7 @@ function saveButton(data) {
       storeSaved([...list, { ...data, translation, known: false }]);
     }
     paint();
+    btn.classList.add("pop");
   };
   paint();
   return btn;
@@ -228,7 +484,7 @@ const STOP = new Set(("the a an and or but of in on at to for with from by as is
 const PREPS = new Set("about against among at between by for from in into of on over through to toward towards upon with within".split(" "));
 
 function collocationCard(word, isNoun, [before, after, prev, next]) {
-  const card = el("section", { className: "card" }, el("h2", {}, "Kolokasi (pasangan kata)"));
+  const card = el("section", { className: "card" }, heading("Kolokasi (pasangan kata)", "link"));
   const words = list => (list || []).map(i => i.word).filter(w => /^[a-z-]{2,}$/.test(w) && w !== word);
   const content = list => words(list).filter(w => !STOP.has(w));
   const seen = new Set();
@@ -273,7 +529,7 @@ async function loadFamily(word) {
 }
 
 function familyCard(items) {
-  const card = el("section", { className: "card" }, el("h2", {}, "Turunan kata"));
+  const card = el("section", { className: "card" }, heading("Turunan kata", "branch"));
   const names = { n: "Kata benda (noun)", v: "Kata kerja (verb)", adj: "Kata sifat (adjective)", adv: "Kata keterangan (adverb)" };
   let found = false;
   for (const [tag, name] of Object.entries(names)) {
@@ -290,22 +546,31 @@ function familyCard(items) {
 function showSaved() {
   const list = loadSaved();
   if (!list.length) {
-    out.replaceChildren(el("section", { className: "card" }, "Belum ada kata tersimpan. Cari sebuah kata lalu tekan “☆ Simpan kata”."));
+    render(el("section", { className: "card empty" }, el("span", { className: "h-ico" }, icon("layers")),
+      el("h2", {}, "Belum ada kata tersimpan"),
+      el("p", { className: "muted" }, "Cari sebuah kata lalu tekan “Simpan kata” untuk membuat flashcard."),
+      el("button", { type: "button", className: "primary", onclick: () => { location.hash = ""; } }, icon("search"), "Mulai mencari")));
     return;
   }
   const stage = el("section", { className: "card flash" });
-  const rows = el("section", { className: "card" }, el("h2", {}, "Daftar kata"));
+  const show = (...kids) => {
+    stage.replaceChildren(...kids);
+    stage.classList.remove("flip");
+    void stage.offsetWidth; // mulai ulang animasi balik kartu
+    stage.classList.add("flip");
+  };
+  const rows = el("section", { className: "card" }, heading("Daftar kata", "list"));
   const status = new Map();
   for (const item of list) {
-    const mark = el("span", { className: "muted" }, item.known ? "hafal" : "belum hafal");
+    const mark = el("span", { className: "status" + (item.known ? " ok" : "") }, item.known ? "hafal" : "belum hafal");
     status.set(item.word, mark);
     rows.append(el("div", { className: "saved" },
       el("div", {}, chip(item.word), " ", el("span", {}, item.translation || ""), " ", mark),
-      el("button", { type: "button", onclick: () => {
+      el("button", { type: "button", className: "icon-btn", title: "Hapus", ariaLabel: "Hapus " + item.word, onclick: () => {
         if (!confirm("Hapus “" + item.word + "” dari daftar?")) return;
         storeSaved(loadSaved().filter(x => x.word !== item.word));
         showSaved();
-      } }, "Hapus")));
+      } }, icon("trash"))));
   }
 
   const start = () => {
@@ -319,40 +584,43 @@ function showSaved() {
     front(queue);
   };
   const head = (item, queue) => [
-    el("p", { className: "muted" }, "Sisa " + queue.length + " kartu"),
+    el("span", { className: "pill" }, "Sisa " + queue.length + " kartu"),
     el("div", { className: "word" }, item.word),
   ];
-  const sound = item => el("button", { type: "button", onclick: () => speak(item.word, item.audio) }, "🔊 Dengar");
+  const sound = item => el("button", { type: "button", onclick: () => speak(item.word, item.audio) }, icon("volume"), "Dengar");
   const front = queue => {
     if (!queue.length) {
-      stage.replaceChildren(el("h2", {}, "Selesai 🎉"), el("button", { type: "button", className: "primary", onclick: start }, "Ulangi"));
+      show(el("div", { className: "done" }, el("span", { className: "h-ico" }, icon("sparkles")), el("h2", {}, "Selesai!")),
+        el("p", { className: "muted" }, "Semua kartu sudah diulang."),
+        el("button", { type: "button", className: "primary", onclick: start }, icon("rotate"), "Ulangi"));
       return;
     }
     const item = queue[0];
-    stage.replaceChildren(...head(item, queue), el("div", { className: "row" }, sound(item),
-      el("button", { type: "button", className: "primary", onclick: () => back(queue) }, "Lihat jawaban")));
+    show(...head(item, queue), el("div", { className: "row" }, sound(item),
+      el("button", { type: "button", className: "primary", onclick: () => back(queue) }, icon("eye"), "Lihat jawaban")));
   };
   const answer = (queue, known) => {
     const item = queue.shift();
     updateSaved(item.word, { known });
     status.get(item.word).textContent = known ? "hafal" : "belum hafal";
+    status.get(item.word).classList.toggle("ok", known);
     if (!known) queue.push(item);
     front(queue);
   };
   const back = queue => {
     const item = loadSaved().find(x => x.word === queue[0].word) || queue[0];
-    stage.replaceChildren(...head(item, queue),
+    show(...head(item, queue),
       el("p", { className: "ipa" }, item.ipa || ""),
       el("p", { className: "meaning-id" }, item.translation || "(belum ada terjemahan)"),
       el("p", {}, item.definition || ""),
       el("p", { className: "example" }, item.example ? "“" + item.example + "”" : ""),
       el("div", { className: "row" }, sound(item),
-        el("button", { type: "button", onclick: () => answer(queue, false) }, "Belum hafal"),
-        el("button", { type: "button", className: "primary", onclick: () => answer(queue, true) }, "Sudah hafal")));
+        el("button", { type: "button", onclick: () => answer(queue, false) }, icon("x"), "Belum hafal"),
+        el("button", { type: "button", className: "primary", onclick: () => answer(queue, true) }, icon("check"), "Sudah hafal")));
   };
 
-  out.replaceChildren(stage, rows,
-    el("p", { className: "muted" }, "Kata disimpan di browser ini saja. Menghapus data browser akan menghapus daftar."));
+  render(stage, rows,
+    el("p", { className: "muted foot" }, "Kata disimpan di browser ini saja. Menghapus data browser akan menghapus daftar."));
   start();
 }
 
@@ -370,22 +638,24 @@ function pronunciationCard(word, entries, museInfo) {
     const accent = (p.audio.match(/-(us|uk|au)\.mp3$/i)?.[1] || "audio").toUpperCase();
     if (seen.has(accent)) continue;
     seen.add(accent);
-    buttons.append(el("button", { type: "button", onclick: () => speak(word, p.audio) }, "🔊 " + accent));
+    buttons.append(el("button", { type: "button", onclick: () => speak(word, p.audio) }, icon("volume"), accent));
   }
   if (!seen.size && "speechSynthesis" in window)
-    buttons.append(el("button", { type: "button", onclick: () => speak(word) }, "🔊 Suara komputer"));
+    buttons.append(el("button", { type: "button", onclick: () => speak(word) }, icon("volume"), "Suara komputer"));
 
-  const head = el("div", {}, el("span", { className: "word" }, word), el("span", { className: "ipa" }, ipa));
-  if (museInfo && frequency(museInfo))
-    head.append(" ", el("span", { className: "badge", title: "Perkiraan level" }, levelOf(frequency(museInfo))));
-  return el("section", { className: "card" }, head, buttons);
+  const head = el("div", { className: "headword" }, el("span", { className: "word" }, word), el("span", { className: "ipa" }, ipa));
+  if (museInfo && frequency(museInfo)) {
+    const lv = levelOf(frequency(museInfo));
+    head.append(el("span", { className: "badge lv-" + lv[0], title: "Perkiraan level" }, lv));
+  }
+  return el("section", { className: "card hero" }, el("p", { className: "eyebrow" }, "Bahasa Inggris"), head, buttons);
 }
 
 function wordListCard(title, cls, words, freqs) {
   const box = el("div", { className: "row" });
   if (words.length) box.append(...words.map(w => chip(w, freqs)));
   else box.append(el("span", { className: "muted" }, "Tidak ditemukan."));
-  return el("section", { className: "card " + cls }, el("h2", {}, title), box);
+  return el("section", { className: "card half " + cls }, heading(title, cls === "syn" ? "equal" : "swap"), box);
 }
 
 // Gabungkan definisi per jenis kata. Pakai Datamuse jika kamus utama kosong.
@@ -409,7 +679,7 @@ function collectMeanings(entries, museInfo) {
 }
 
 function definitionCard(groups) {
-  const card = el("section", { className: "card" }, el("h2", {}, "Definisi"));
+  const card = el("section", { className: "card" }, heading("Definisi", "list"));
   if (!groups.size) card.append(el("span", { className: "muted" }, "Tidak ditemukan."));
   for (const [pos, defs] of groups) {
     card.append(el("h3", {}, pos));
@@ -422,7 +692,7 @@ function exampleCard(groups) {
   const examples = [];
   for (const [pos, defs] of groups)
     for (const d of defs) if (d.example) examples.push({ pos, text: d.example });
-  const card = el("section", { className: "card" }, el("h2", {}, "Contoh kalimat"));
+  const card = el("section", { className: "card" }, heading("Contoh kalimat", "quote"));
   if (examples.length)
     card.append(el("ol", {}, ...examples.slice(0, 8).map(x =>
       el("li", {}, el("span", { className: "example" }, "“" + x.text + "”"), el("span", { className: "muted" }, " — " + x.pos), translateButton(x.text)))));
@@ -432,7 +702,7 @@ function exampleCard(groups) {
 
 function levelCard(word, similar) {
   const card = el("section", { className: "card" },
-    el("h2", {}, "Kata mirip per level"),
+    heading("Kata mirip per level", "chart"),
     el("p", { className: "muted" }, "Level A1–C2 diperkirakan dari seberapa sering kata dipakai, bukan dari daftar CEFR resmi."));
   const items = similar.filter(i => i.word !== word && !i.word.includes(" ") && frequency(i) > 0);
   for (const level of LEVELS) {
@@ -440,7 +710,7 @@ function levelCard(word, similar) {
     const box = el("div", { className: "row" });
     if (words.length) box.append(...words.map(i => chip(i.word)));
     else box.append(el("span", { className: "muted" }, "—"));
-    card.append(el("div", { className: "level" }, el("span", { className: "badge" }, level), box));
+    card.append(el("div", { className: "level" }, el("span", { className: "badge lv-" + level[0] }, level), box));
   }
   return card;
 }
@@ -448,7 +718,7 @@ function levelCard(word, similar) {
 async function search(word) {
   const mine = ++searchNo;
   $("q").value = word;
-  out.replaceChildren(el("p", { className: "muted" }, "Mencari “" + word + "”…"));
+  render(...skeleton(word));
   const w = encodeURIComponent(word);
   const results = await Promise.allSettled([
     getJSON(DICT + w),
@@ -470,7 +740,7 @@ async function search(word) {
   const museInfo = info?.[0]?.word === word ? info[0] : null;
 
   if (!entries.length && !museInfo?.defs) {
-    out.replaceChildren(el("section", { className: "card" }, failed
+    render(el("section", { className: "card empty" }, el("span", { className: "h-ico" }, icon("alert")), failed
       ? "Gagal menghubungi sumber kamus. Cek koneksi internet lalu coba lagi."
       : "Kata “" + word + "” tidak ditemukan. Cek ejaannya."));
     return;
@@ -493,7 +763,7 @@ async function search(word) {
     example: withExample?.example || "",
   }));
 
-  out.replaceChildren(
+  render(
     pron,
     meaningCard(word),
     wordListCard("Sinonim", "syn", merge(syn, "synonyms"), freqs),
@@ -503,7 +773,7 @@ async function search(word) {
     collocationCard(word, groups.has("noun"), [jjb, jja, bgb, bga]),
     familyCard(family),
     levelCard(word, like || []),
-    el("p", { className: "muted" },
+    el("p", { className: "muted foot" },
       (failed ? "Sebagian sumber gagal dimuat, hasil mungkin tidak lengkap. " : "") +
       "Sumber: Free Dictionary API (Wiktionary, CC BY-SA), Datamuse API, dan terjemahan MyMemory. Teks yang dicari atau diterjemahkan dikirim ke layanan tersebut.")
   );
@@ -538,7 +808,7 @@ function fromHash() {
   document.querySelector(saved ? "#nav-saved" : "#nav-search").setAttribute("aria-current", "page");
   if (saved) { searchNo++; showSaved(); }
   else if (word) search(word);
-  else { searchNo++; out.replaceChildren(); $("q").value = ""; }
+  else { searchNo++; render(homeView()); $("q").value = ""; }
 }
 updateNav();
 if ("serviceWorker" in navigator && location.protocol.startsWith("http"))
