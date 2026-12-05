@@ -140,7 +140,7 @@
   /* Tata letak hasil */
   #out { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; margin-top: 18px; }
   #out > * { grid-column: 1 / -1; animation: rise .6s var(--ease) both; animation-delay: calc(var(--i, 0) * 60ms); }
-  #out > .half { grid-column: auto; }
+  #out > .half { grid-column: auto; } /* dipakai kerangka loading */
   @media (max-width: 720px) { #out > .half { grid-column: 1 / -1; } }
   @keyframes rise { from { opacity: 0; transform: translateY(16px); filter: blur(6px); } to { opacity: 1; transform: none; filter: none; } }
 
@@ -157,9 +157,10 @@
   .ant .h-ico { color: var(--ant); background: var(--ant-soft); }
   h3 { display: inline-block; margin: 18px 0 10px; padding: 3px 11px; border-radius: 999px; font-size: .72rem; font-weight: 700;
     letter-spacing: .08em; text-transform: uppercase; color: var(--accent); background: var(--accent-soft); }
-  h2 + h3 { margin-top: 0; }
+  h2 + h3, .fold-body > h3:first-child { margin-top: 0; }
   .muted { color: var(--muted); font-size: .88rem; }
-  .card > p.muted { margin-top: 14px; }
+  .card > p.muted, .fold-body > p.muted { margin-top: 14px; }
+  .fold-body > p.muted:first-child { margin: 0 0 12px; }
   .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
 
   /* Kartu kata utama: border beam */
@@ -193,6 +194,25 @@
   .lv-C { color: var(--c); background: color-mix(in srgb, var(--c) 12%, transparent); border-color: color-mix(in srgb, var(--c) 30%, transparent); }
   .level { display: grid; grid-template-columns: 46px 1fr; gap: 12px; align-items: start; padding: 12px 0; border-top: 1px dashed var(--line); }
 
+  /* Bagian yang bisa ditutup */
+  button.fold { flex: 1; min-width: 0; display: flex; align-items: center; gap: 11px; padding: 0; border: 0; border-radius: 10px;
+    background: none; color: inherit; font: inherit; text-align: left; }
+  button.fold:hover { color: var(--accent); transform: none; box-shadow: none; }
+  button.fold .chev { margin-left: auto; width: 18px; height: 18px; color: var(--muted); transition: transform .3s var(--ease); }
+  button.fold[aria-expanded="true"] .chev { transform: rotate(180deg); }
+  .card.closed { padding-block: 14px; }
+  .card.closed h2 { margin-bottom: 0; }
+  .fold-body[hidden] { display: none; }
+  .fold-all { display: flex; justify-content: flex-end; margin-bottom: -6px; }
+  .fold-all button { padding: 6px 14px; font-size: .8rem; color: var(--muted); }
+  .chip.is-syn { color: var(--syn); background: var(--syn-soft); border-color: transparent; }
+  .chip.is-syn::before { content: "≈"; margin-right: -3px; font-weight: 800; }
+  .chip.is-syn:hover { color: #fff; background: var(--syn); box-shadow: 0 8px 18px -10px var(--syn); }
+  :root[data-theme="dark"] .chip.is-syn:hover { color: var(--accent-ink); }
+
+  .level > .badge { align-self: start; margin-top: 5px; }
+  .level .chip { padding: 5px 12px; }
+
   /* Arti, definisi, contoh */
   .meaning { background: linear-gradient(135deg, color-mix(in srgb, var(--accent) 9%, var(--card)), color-mix(in srgb, var(--accent2) 7%, var(--card))); }
   .meaning-id { font: 600 1.4rem/1.35 var(--serif); }
@@ -215,7 +235,7 @@
   .center { justify-content: center; }
   .recent { display: grid; gap: 10px; margin-top: 26px; }
   .tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 14px; margin-top: 34px; text-align: left; }
-  .tile { display: grid; gap: 6px; padding: 18px; border-radius: 18px; background: var(--card); border: 1px solid var(--line);
+  .tile { display: grid; align-content: start; gap: 6px; padding: 18px; border-radius: 18px; background: var(--card); border: 1px solid var(--line);
     backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); transition: transform .3s var(--ease), box-shadow .3s var(--ease), border-color .3s; }
   .tile:hover { transform: translateY(-4px); box-shadow: var(--shadow-lg); border-color: color-mix(in srgb, var(--accent) 30%, var(--line)); }
   .tile .h-ico { margin-bottom: 6px; }
@@ -360,6 +380,7 @@ const ICONS = {
   sparkles: '<path d="m12 3-1.9 5.8a2 2 0 0 1-1.3 1.3L3 12l5.8 1.9a2 2 0 0 1 1.3 1.3L12 21l1.9-5.8a2 2 0 0 1 1.3-1.3L21 12l-5.8-1.9a2 2 0 0 1-1.3-1.3Z"/>',
   sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/>',
   moon: '<path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/>',
+  chevron: '<path d="m6 9 6 6 6-6"/>',
   alert: '<circle cx="12" cy="12" r="10"/><path d="M12 8v4"/><path d="M12 16h.01"/>',
 };
 function icon(name) {
@@ -386,13 +407,13 @@ function homeView() {
   return el("section", { className: "home" },
     el("p", { className: "eyebrow" }, "IELTS · TOEFL · TOEIC"),
     el("h2", { className: "display" }, "Temukan kata yang tepat, ", el("em", {}, "lalu hafalkan.")),
-    el("p", { className: "muted lead" }, "Sinonim, antonim, arti Bahasa Indonesia, kolokasi, dan flashcard dalam satu pencarian."),
+    el("p", { className: "muted lead" }, "Arti Bahasa Indonesia, kata mirip per level, antonim, contoh kalimat, dan flashcard dalam satu pencarian."),
     el("div", { className: "row center" }, el("span", { className: "muted" }, "Coba:"), ...tips.map(w => chip(w))),
     loadRecent().length ? el("div", { className: "recent" },
       el("p", { className: "muted" }, "Terakhir dicari (bisa dibuka lagi tanpa internet):"),
       el("div", { className: "row center" }, ...loadRecent().map(w => chip(w)))) : null,
     el("div", { className: "tiles" },
-      tile("swap", "Sinonim & antonim", "Dengan perkiraan level A1–C2."),
+      tile("swap", "Kata mirip & antonim", "Sinonim ditandai, dengan perkiraan level A1–C2."),
       tile("languages", "Arti Indonesia", "Terjemahkan kata, definisi, dan contoh."),
       tile("layers", "Flashcard", "Simpan kata, ulangi sampai hafal.")));
 }
@@ -829,6 +850,9 @@ async function quizData(word) {
   const fromDict = key => meanings.flatMap(m => (m[key] || []).concat((m.definitions || []).flatMap(d => d[key] || [])));
   // Jawaban benar: utamakan kata yang dicantumkan kedua sumber, lalu yang ada di kamus.
   const usable = (list, listed) => {
+    // Datamuse tidak menjawab: pakai daftar dari kamus saja.
+    if (!list) return unique(listed).filter(x => /^[a-z]+$/.test(x) && !x.includes(word) && !word.includes(x))
+      .slice(0, 3).map(x => ({ word: x, tags: [] }));
     const clean = (list || []).filter(i => /^[a-z]+$/.test(i.word) && frequency(i) >= 1 &&
       !i.word.includes(word) && !word.includes(i.word));
     const both = clean.filter(i => listed.includes(i.word));
@@ -998,7 +1022,7 @@ function wordListCard(title, cls, words, freqs) {
   const box = el("div", { className: "row" });
   if (words.length) box.append(...words.map(w => chip(w, freqs)));
   else box.append(el("span", { className: "muted" }, "Tidak ditemukan."));
-  return el("section", { className: "card half " + cls }, heading(title, cls === "syn" ? "equal" : "swap"), box);
+  return el("section", { className: "card " + cls }, heading(title, cls === "syn" ? "equal" : "swap"), box);
 }
 
 // Gabungkan definisi per jenis kata. Pakai Datamuse jika kamus utama kosong.
@@ -1031,31 +1055,135 @@ function definitionCard(groups) {
   return card;
 }
 
-function exampleCard(groups) {
+// Kalimat tambahan dari Tatoeba: hanya yang memuat bentuk kata persis, paling banyak 2 per penulis.
+const TATOEBA = "https://api.tatoeba.org/v1/sentences?lang=eng&sort=relevance&limit=40&word_count=5-18&q=";
+const EXAMPLE_TARGET = 6;
+
+async function moreExamples(word, skip, count) {
+  const exact = /^[a-z]+$/.test(word) ? "=" + word : '"' + word.replace(/"/g, "") + '"';
+  const found = await getJSON(TATOEBA + encodeURIComponent(exact));
+  const key = text => text.toLowerCase().replace(/[^a-z0-9]/g, "");
+  const seen = new Set(skip.map(key));
+  const perOwner = new Map();
+  const picked = [];
+  for (const item of found?.data || []) {
+    const used = perOwner.get(item.owner) || 0;
+    if (picked.length >= count) break;
+    if (item.is_unapproved || !item.owner || used >= 2 || seen.has(key(item.text))) continue;
+    seen.add(key(item.text));
+    perOwner.set(item.owner, used + 1);
+    picked.push(item.text);
+  }
+  return picked;
+}
+
+function exampleCard(word, groups) {
   const examples = [];
   for (const [pos, defs] of groups)
-    for (const d of defs) if (d.example) examples.push({ pos, text: d.example });
-  const card = el("section", { className: "card" }, heading("Contoh kalimat", "quote"));
-  if (examples.length)
-    card.append(el("ol", {}, ...examples.slice(0, 8).map(x =>
-      el("li", {}, el("span", { className: "example" }, "“" + x.text + "”"), el("span", { className: "muted" }, " — " + x.pos), translateButton(x.text)))));
-  else card.append(el("span", { className: "muted" }, "Sumber kamus tidak punya contoh untuk kata ini."));
+    for (const d of defs) if (d.example) examples.push({ source: pos, text: d.example });
+  const shown = examples.slice(0, 8);
+  const row = x => el("li", {}, el("span", { className: "example" }, "“" + x.text + "”"),
+    el("span", { className: "muted" }, " — " + x.source), translateButton(x.text));
+  const list = el("ol", {}, ...shown.map(row));
+  const note = el("p", { className: "muted" });
+  const card = el("section", { className: "card" }, heading("Contoh kalimat", "quote"), list, note);
+
+  const missing = EXAMPLE_TARGET - shown.length;
+  const empty = () => { if (!list.children.length) note.textContent = "Belum ada contoh kalimat untuk kata ini."; };
+  if (missing > 0) {
+    note.textContent = "Mencari contoh tambahan…";
+    moreExamples(word, shown.map(x => x.text), missing).then(texts => {
+      list.append(...texts.map(text => row({ source: "Tatoeba", text })));
+      note.textContent = texts.length ? "Kalimat bertanda Tatoeba ditulis oleh relawan, jadi mutunya bisa beragam." : "";
+      empty();
+    }).catch(() => {
+      note.textContent = "Contoh tambahan tidak bisa dimuat sekarang.";
+      empty();
+    });
+  }
   return card;
 }
 
-function levelCard(word, similar) {
+// ---------- Kata mirip per level (sinonim ikut di sini, ditandai) ----------
+function levelCard(word, similar, synonyms, antonyms) {
   const card = el("section", { className: "card" },
     heading("Kata mirip per level", "chart"),
-    el("p", { className: "muted" }, "Level A1–C2 diperkirakan dari seberapa sering kata dipakai, bukan dari daftar CEFR resmi."));
-  const items = similar.filter(i => i.word !== word && !i.word.includes(" ") && frequency(i) > 0);
+    el("p", { className: "muted" }, "Chip hijau bertanda ≈ adalah sinonim. Level A1–C2 diperkirakan dari seberapa sering kata dipakai, bukan dari daftar CEFR resmi."));
+  const all = new Map();
+  for (const i of similar) {
+    if (i.word === word || i.word.includes(" ") || !frequency(i) || antonyms.has(i.word.toLowerCase())) continue;
+    if (!all.has(i.word)) all.set(i.word, i);
+  }
+  const isSyn = i => synonyms.has(i.word.toLowerCase());
+  const items = [...all.values()].sort((a, b) => isSyn(b) - isSyn(a)); // sinonim di depan
   for (const level of LEVELS) {
-    const words = items.filter(i => levelOf(frequency(i)) === level).slice(0, 12);
+    const inLevel = items.filter(i => levelOf(frequency(i)) === level);
+    const words = inLevel.slice(0, Math.max(8, inLevel.filter(isSyn).length)); // sinonim tidak dipotong
     const box = el("div", { className: "row" });
-    if (words.length) box.append(...words.map(i => chip(i.word)));
-    else box.append(el("span", { className: "muted" }, "—"));
+    for (const i of words) {
+      const c = chip(i.word);
+      if (isSyn(i)) { c.classList.add("is-syn"); c.title = "Sinonim"; }
+      box.append(c);
+    }
+    if (!words.length) box.append(el("span", { className: "muted" }, "—"));
     card.append(el("div", { className: "level" }, el("span", { className: "badge lv-" + level[0] }, level), box));
   }
   return card;
+}
+
+// ---------- Tutup/buka bagian ----------
+// Awalnya hanya bagian ini yang terbuka ("Sinonim" muncul saat Datamuse mati).
+// Setelah pengguna membuka atau menutup sebuah bagian, pilihannya yang dipakai.
+const OPEN_FIRST = new Set(["Arti dalam Bahasa Indonesia", "Kata mirip per level", "Sinonim"]);
+const FOLD = "thesaurus.fold.v1";
+function loadFold() {
+  try { return Object(JSON.parse(localStorage.getItem(FOLD))); }
+  catch { return {}; }
+}
+function storeFold(changes) {
+  try { localStorage.setItem(FOLD, JSON.stringify({ ...loadFold(), ...changes })); }
+  catch { /* pilihan tidak tersimpan */ }
+}
+
+function makeFoldable(cards) {
+  const chosen = loadFold();
+  const all = el("button", { type: "button" });
+  const parts = [];
+  // Tombolnya menawarkan tindakan yang paling berguna: kalau kebanyakan tertutup, "Buka semua".
+  const mostlyClosed = () => parts.filter(x => x.isClosed()).length * 2 > parts.length;
+  const label = () => { all.textContent = mostlyClosed() ? "Buka semua" : "Tutup semua"; };
+  cards.forEach((card, n) => {
+    const title = card.querySelector(":scope > h2");
+    const name = title.textContent;
+    const body = el("div", { className: "fold-body", id: "bagian-" + n });
+    while (title.nextSibling) body.append(title.nextSibling);
+    const chev = icon("chevron");
+    chev.classList.add("chev");
+    const btn = el("button", { type: "button", className: "fold" }, ...title.childNodes, chev);
+    btn.setAttribute("aria-controls", body.id);
+    title.append(btn);
+    card.append(body);
+    const set = shut => {
+      body.hidden = shut;
+      card.classList.toggle("closed", shut);
+      btn.setAttribute("aria-expanded", !shut);
+    };
+    set(typeof chosen[name] === "boolean" ? chosen[name] : !OPEN_FIRST.has(name));
+    parts.push({ name, set, isClosed: () => body.hidden });
+    btn.onclick = () => {
+      set(!body.hidden);
+      storeFold({ [name]: body.hidden });
+      label();
+    };
+  });
+  all.onclick = () => {
+    const shut = !mostlyClosed();
+    parts.forEach(x => x.set(shut));
+    storeFold(Object.fromEntries(parts.map(x => [x.name, shut])));
+    label();
+  };
+  label();
+  return el("div", { className: "fold-all" }, all);
 }
 
 async function search(word) {
@@ -1078,12 +1206,17 @@ async function search(word) {
   if (mine !== searchNo) return; // sudah ada pencarian yang lebih baru
 
   const [dict, info, syn, ant, like, jjb, jja, bgb, bga, family] = results.map(r => r.status === "fulfilled" ? r.value : null);
+  // Cadangan: bagian yang datanya dari Datamuse disembunyikan kalau layanannya tidak menjawab.
+  const down = i => results[i].status === "rejected" || (results[i].value !== null && !Array.isArray(results[i].value));
+  const museDown = [1, 2, 3, 4].every(down);
   const failed = results.some(r => r.status === "rejected");
   const entries = Array.isArray(dict) ? dict : [];
-  const museInfo = info?.[0]?.word === word ? info[0] : null;
+  const museInfo = !down(1) && info?.[0]?.word === word ? info[0] : null;
 
   if (!entries.length && !museInfo?.defs) {
-    render(el("section", { className: "card empty" }, el("span", { className: "h-ico" }, icon("alert")), failed
+    // Kamus menjawab "tidak ada" saat Datamuse mati: itu bukan masalah internet.
+    const noEntry = results[0].status === "fulfilled" && !entries.length && down(1);
+    render(el("section", { className: "card empty" }, el("span", { className: "h-ico" }, icon("alert")), failed && !noEntry
       ? "Gagal menghubungi sumber kamus. Cek koneksi internet. Tanpa internet, hanya kata yang pernah dicari yang bisa dibuka."
       : "Kata “" + word + "” tidak ditemukan. Cek ejaannya."));
     return;
@@ -1093,8 +1226,12 @@ async function search(word) {
   trimCache();
   const meanings = entries.flatMap(e => e.meanings || []);
   const fromDict = key => meanings.flatMap(m => (m[key] || []).concat((m.definitions || []).flatMap(d => d[key] || [])));
-  const merge = (muse, key) => unique((muse || []).map(i => i.word).concat(fromDict(key))).filter(x => x !== word).slice(0, 30);
-  const freqs = new Map([...(syn || []), ...(ant || []), ...(like || [])].map(i => [i.word, frequency(i)]).filter(p => p[1] > 0));
+  const list = (value, i) => down(i) ? [] : value || [];
+  const merge = (muse, key) => unique(muse.map(i => i.word).concat(fromDict(key))).filter(x => x !== word).slice(0, 30);
+  const synList = list(syn, 2), antList = list(ant, 3), likeList = list(like, 4);
+  const freqs = new Map([...synList, ...antList, ...likeList].map(i => [i.word, frequency(i)]).filter(p => p[1] > 0));
+  const synonyms = merge(synList, "synonyms");
+  const antonyms = merge(antList, "antonyms");
   const groups = collectMeanings(entries, museInfo);
 
   const pron = pronunciationCard(word, entries, museInfo);
@@ -1108,19 +1245,35 @@ async function search(word) {
     example: withExample?.example || "",
   }));
 
+  // Tanpa data level, sinonim dari kamus tampil sebagai gantinya.
+  const similar = down(4) ? null : levelCard(word, [...synList, ...likeList], new Set(synonyms), new Set(antonyms));
+  const synCard = down(4) && synonyms.length ? wordListCard("Sinonim", "syn", synonyms, freqs) : null;
+  const antCard = antonyms.length || !down(3) ? wordListCard("Antonim", "ant", antonyms, freqs) : null;
+
+  const colloc = [jjb, jja, bgb, bga].map((v, i) => list(v, i + 5));
+  const collocCard = [5, 6, 7, 8].every(down) ? null : collocationCard(word, groups.has("noun"), colloc);
+  // Sebagian permintaan kolokasi gagal dan tidak ada hasil: sembunyikan, jangan bilang "Tidak ditemukan".
+  const collocOk = collocCard && (collocCard.querySelector(".chip") || ![5, 6, 7, 8].some(down));
+
+  const cards = [
+    meaningCard(word),
+    similar,
+    synCard,
+    antCard,
+    definitionCard(groups),
+    exampleCard(word, groups),
+    collocOk ? collocCard : null,
+    down(9) ? null : familyCard(family),
+  ].filter(Boolean);
+
   render(
     pron,
-    meaningCard(word),
-    wordListCard("Sinonim", "syn", merge(syn, "synonyms"), freqs),
-    wordListCard("Antonim", "ant", merge(ant, "antonyms"), freqs),
-    definitionCard(groups),
-    exampleCard(groups),
-    collocationCard(word, groups.has("noun"), [jjb, jja, bgb, bga]),
-    familyCard(family),
-    levelCard(word, like || []),
+    makeFoldable(cards),
+    ...cards,
     el("p", { className: "muted foot" },
-      (failed ? "Sebagian sumber gagal dimuat, hasil mungkin tidak lengkap. " : "") +
-      "Sumber: Free Dictionary API (Wiktionary, CC BY-SA), Datamuse API, dan terjemahan MyMemory. Teks yang dicari atau diterjemahkan dikirim ke layanan tersebut.")
+      (museDown ? "Datamuse sedang tidak tersedia, jadi level, kolokasi, dan turunan kata disembunyikan. "
+        : failed ? "Sebagian sumber gagal dimuat, hasil mungkin tidak lengkap. " : "") +
+      "Sumber: Free Dictionary API (Wiktionary, CC BY-SA), Datamuse API, contoh kalimat Tatoeba (CC BY 2.0 FR), dan terjemahan MyMemory. Teks yang dicari atau diterjemahkan dikirim ke layanan tersebut.")
   );
 }
 
