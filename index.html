@@ -84,24 +84,15 @@
   .brand .b1 { color: var(--accent); }
   .brand .b2 { color: var(--accent2); }
   .brand small { color: var(--muted); font-size: .78rem; font-weight: 500; }
-  nav { display: flex; gap: 4px; padding: 4px; border-radius: 999px; background: var(--card); border: 1px solid var(--line);
-    backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); box-shadow: var(--shadow); }
-  nav a { display: inline-flex; align-items: center; gap: 7px; text-decoration: none; color: var(--muted); font-weight: 600; font-size: .9rem;
-    padding: 8px 15px; border-radius: 999px; transition: color .2s, background .25s var(--ease); }
-  nav a:hover { color: var(--ink); background: var(--accent-soft); }
-  nav a[aria-current="page"] { color: #fff; background: linear-gradient(135deg, var(--accent), var(--accent2)); box-shadow: 0 6px 16px -8px var(--accent); }
-  .count { min-width: 22px; padding: 0 7px; border-radius: 999px; font-size: .75rem; line-height: 20px; text-align: center;
-    background: color-mix(in srgb, currentColor 16%, transparent); }
-
   .theme-btn { order: 4; padding: 11px; }
   .theme-btn .ico { width: 18px; height: 18px; transition: transform .45s var(--ease); }
   .theme-btn:hover .ico { transform: rotate(35deg) scale(1.12); }
   .top .brand { margin-right: auto; }
-  .top nav { order: 3; }
+  #menu { order: 3; }
   @media (max-width: 600px) {
     .theme-btn { order: 1; }
-    .top nav { width: 100%; }
-    .top nav a { flex: 1; justify-content: center; }
+    #menu, #menu::part(tabs) { width: 100%; }
+    #menu::part(tab) { flex: 1; }
   }
 
   /* Kolom pencarian */
@@ -128,7 +119,7 @@
     background: linear-gradient(110deg, transparent 30%, rgba(255,255,255,.45) 50%, transparent 70%); transition: transform .7s var(--ease); }
   button.primary:hover { color: #fff; box-shadow: 0 10px 24px -10px var(--accent); }
   button.primary:hover::after { transform: translateX(120%); }
-  :root[data-theme="dark"] :is(nav a[aria-current="page"], button.primary, button.primary:hover) { color: var(--accent-ink); }
+  :root[data-theme="dark"] :is(button.primary, button.primary:hover) { color: var(--accent-ink); }
   button.on { color: #9a6410; border-color: #f2c063; background: color-mix(in srgb, #f2c063 18%, var(--solid)); }
   button.on .ico { fill: currentColor; }
   :root[data-theme="dark"] button.on { color: #f5c96b; }
@@ -204,7 +195,6 @@
   .card.closed h2 { margin-bottom: 0; }
   .fold-body[hidden] { display: none; }
   .fold-all { display: flex; justify-content: flex-end; margin-bottom: -6px; }
-  .fold-all button { padding: 6px 14px; font-size: .8rem; color: var(--muted); }
   .chip.is-syn { color: var(--syn); background: var(--syn-soft); border-color: transparent; }
   .chip.is-syn::before { content: "≈"; margin-right: -3px; font-weight: 800; }
   .chip.is-syn:hover { color: #fff; background: var(--syn); box-shadow: 0 8px 18px -10px var(--syn); }
@@ -295,13 +285,30 @@
     main { padding: 16px 14px 60px; }
     .card { padding: 18px; border-radius: 20px; }
     .hero { padding: 22px; }
-    .search button.primary { padding: 11px 14px; }
-    nav a { padding: 7px 12px; }
+    #go::part(button) { padding: 10px 16px; }
   }
   @media (max-width: 360px) {
-    nav a { padding: 7px 10px; gap: 5px; font-size: .82rem; }
-    nav a > .ico { display: none; }
+    #menu::part(tab) { padding: 9px 8px; font-size: .84rem; }
   }
+  /* Komponen Sakuga (button.js, tabs.js, toast.js): warnanya diatur lewat variabel, file-nya tidak diubah */
+  :root { --sk-card: var(--solid); --sk-ink: var(--ink); --sk-soft: color-mix(in srgb, var(--accent) 35%, transparent);
+    --sk-pri: var(--accent); --sk-on-pri: var(--accent-ink); --sk-acc: var(--accent2); --sk-sh: 3px 4px 0 var(--sk-soft); --sk-bw: 2px; --sk-r: 999px; }
+  html, body { overflow-x: clip; } /* kanvas efek di belakang tombol tidak boleh membuat halaman bisa digeser */
+  /* Tab: penanda berbentuk pil di dalam wadah, jadi tidak ada garis yang bertumpuk. Geser dan efek mendaratnya tetap. */
+  #menu { margin-top: 0; }
+  #menu::part(tabs) { padding: 4px; border: 1px solid var(--line); border-radius: 999px; background: var(--card); box-shadow: var(--shadow); }
+  #menu::part(indicator) { top: 4px; bottom: 4px; margin: 0; border: 0; border-radius: 999px;
+    background: color-mix(in srgb, var(--accent) 18%, var(--solid)); box-shadow: inset 0 0 0 1.5px var(--accent); }
+  #menu::part(tab) { font-family: var(--sans); color: var(--ink); border: 0; border-radius: 999px; translate: none; }
+  #go { flex: none; --sk-card: var(--accent); --sk-ink: var(--accent-ink); --sk-btn-line: var(--accent); --sk-acc: var(--accent-ink); }
+  #go::part(button) { padding: 10px 22px; font: 700 .95rem/1.4 var(--sans); }
+  #go::part(button):focus-visible { outline: 2px solid var(--accent); }
+  .fold-all sakuga-button::part(button) { padding: 6px 14px; font: 600 .8rem/1.4 var(--sans); }
+  button.fold.squash { animation: squash .4s var(--ease); }
+  @keyframes squash { 30% { transform: scale(1.02, .78); } 65% { transform: scale(.99, 1.08); } }
+  #toast { position: fixed; z-index: 50; left: 16px; bottom: calc(16px + env(safe-area-inset-bottom)); width: 270px; pointer-events: none; }
+  #toast::part(toast) { width: 270px; pointer-events: auto; font-family: var(--sans); }
+
   /* Bentuk seragam: kontrol berbentuk pil, wadah 20px, kotak di dalamnya 16px */
   button, button.primary, .search, .icon-btn, .tr-btn { border-radius: 999px; }
   .card, .hero { border-radius: 20px; }
@@ -325,21 +332,25 @@
   <header class="top">
     <a class="brand" href="#"><span class="logo" aria-hidden="true">Ot</span><span><h1><span class="b1">ovian</span><span class="b2">thesaurus</span></h1><small>Inggris · Indonesia</small></span></a>
     <button type="button" id="theme" class="theme-btn"></button>
-    <nav aria-label="Menu">
-      <a href="#" id="nav-search"><i data-icon="search"></i>Cari</a>
-      <a href="#/saved" id="nav-saved">Kosakata</a>
-      <a href="#/quiz" id="nav-quiz"><i data-icon="sparkles"></i>Kuis</a>
-    </nav>
+    <sakuga-tabs id="menu" label="Menu">
+      <option value="">Cari</option>
+      <option value="/saved">Kosakata</option>
+      <option value="/quiz">Kuis</option>
+    </sakuga-tabs>
   </header>
   <form id="form" class="search" role="search">
     <i data-icon="search"></i>
     <input id="q" list="suggest" placeholder="Ketik kata bahasa Inggris, mis. happy" autocomplete="off" autofocus aria-label="Kata yang dicari">
     <datalist id="suggest"></datalist>
-    <button class="primary" type="submit">Cari</button>
+    <sakuga-button id="go" class="cari" type="submit">Cari</sakuga-button>
   </form>
   <div id="out" aria-live="polite"></div>
 </main>
+<sakuga-toast id="toast"></sakuga-toast>
 
+<script src="button.js"></script>
+<script src="tabs.js"></script>
+<script src="toast.js"></script>
 <script>
 const DICT = "https://api.dictionaryapi.dev/api/v2/entries/en/";
 const MUSE = "https://api.datamuse.com/";
@@ -606,7 +617,9 @@ function updateSaved(word, changes) {
   if (item) { Object.assign(item, changes); storeSaved(list); }
 }
 function updateNav() {
-  $("nav-saved").replaceChildren(icon("layers"), "Kosakata", el("span", { className: "count" }, String(loadSaved().length)));
+  // sakuga-tabs hanya menerima teks, jadi jumlah kata ditulis langsung di label tabnya.
+  const tab = $("menu").shadowRoot?.querySelectorAll('[role="tab"]')[1];
+  if (tab) tab.textContent = "Kosakata · " + loadSaved().length;
 }
 
 function saveButton(data) {
@@ -620,10 +633,13 @@ function saveButton(data) {
   btn.addEventListener("animationend", () => btn.classList.remove("pop"));
   btn.onclick = () => {
     const list = loadSaved();
-    if (isSaved()) storeSaved(list.filter(x => x.word !== data.word));
-    else {
+    if (isSaved()) {
+      storeSaved(list.filter(x => x.word !== data.word));
+      $("toast").hide?.();
+    } else {
       const translation = trCache.get(data.word)?.options.join(", ") || "";
       storeSaved([...list, { ...data, translation, known: false }]);
+      if (isSaved()) $("toast").show?.("Disimpan ke Kosakata"); // hanya kalau benar-benar tersimpan
     }
     paint();
     btn.classList.add("pop");
@@ -1151,7 +1167,8 @@ function storeFold(changes) {
 
 function makeFoldable(cards) {
   const chosen = loadFold();
-  const all = el("button", { type: "button" });
+  const all = el("sakuga-button", {});
+  all.setAttribute("variant", "secondary");
   const parts = [];
   // Tombolnya menawarkan tindakan yang paling berguna: kalau kebanyakan tertutup, "Buka semua".
   const mostlyClosed = () => parts.filter(x => x.isClosed()).length * 2 > parts.length;
@@ -1174,7 +1191,11 @@ function makeFoldable(cards) {
     };
     set(typeof chosen[name] === "boolean" ? chosen[name] : !OPEN_FIRST.has(name));
     parts.push({ name, set, isClosed: () => body.hidden });
+    btn.addEventListener("animationend", () => btn.classList.remove("squash"));
     btn.onclick = () => {
+      btn.classList.add("squash");
+      const r = chev.getBoundingClientRect();
+      window.SakugaFX?.ticks(r.right + scrollX - 2, r.top + scrollY + 2, { dir: -1.05, n: 3, r: 5, len: 17, fan: 0.36, life: 0.5 });
       set(!body.hidden);
       storeFold({ [name]: body.hidden });
       label();
@@ -1228,6 +1249,8 @@ async function search(word) {
 
   addRecent(word);
   trimCache();
+  if (askedByButton === word) $("go").done?.();
+  askedByButton = "";
   const meanings = entries.flatMap(e => e.meanings || []);
   const fromDict = key => meanings.flatMap(m => (m[key] || []).concat((m.definitions || []).flatMap(d => d[key] || [])));
   const list = (value, i) => down(i) ? [] : value || [];
@@ -1281,10 +1304,13 @@ async function search(word) {
   );
 }
 
+let askedByButton = "";
 $("form").addEventListener("submit", e => {
   e.preventDefault();
   const word = $("q").value.trim().toLowerCase();
-  if (word) go(word);
+  if (!word) return;
+  askedByButton = word;
+  go(word);
 });
 
 let timer;
@@ -1305,10 +1331,9 @@ function fromHash() {
   try { word = decodeURIComponent(location.hash.slice(1)).trim().toLowerCase(); } catch { /* hash rusak */ }
   const page = word === "/saved" ? "saved" : word === "/quiz" ? "quiz" : "search";
   $("form").hidden = page !== "search";
-  for (const name of ["search", "saved", "quiz"]) {
-    if (name === page) $("nav-" + name).setAttribute("aria-current", "page");
-    else $("nav-" + name).removeAttribute("aria-current");
-  }
+  // Disetel hanya kalau berbeda: menyetel ulang akan memotong animasi geser yang sedang jalan.
+  const index = ["search", "saved", "quiz"].indexOf(page);
+  if ($("menu").selected !== index) $("menu").selected = index;
   if (page === "saved") { searchNo++; showSaved(); }
   else if (page === "quiz") { searchNo++; showQuiz(); }
   else if (word) search(word);
@@ -1330,7 +1355,15 @@ $("theme").onclick = () => {
 };
 paintTheme();
 
-updateNav();
+// ---------- Menu dan efek Sakuga ----------
+// Warna efek disamakan dengan aplikasi (bawaannya ungu dan merah muda).
+if (window.SakugaFX) Object.assign(SakugaFX.P, { shade: "#b9ccff", line: "#2f5bea", accent: "#0f9d8f", ink: "#141726", sfx: ["#141726", "#ffffff"] });
+$("menu").addEventListener("change", e => { location.hash = e.detail.value; });
+// Mengetuk "Cari" saat sedang melihat hasil membawa kembali ke beranda.
+$("menu").addEventListener("click", () => { if ($("menu").selected === 0 && location.hash) location.hash = ""; });
+// Tab dan jumlah kata baru bisa diatur setelah komponennya selesai dibuat (saat DOMContentLoaded).
+document.addEventListener("DOMContentLoaded", updateNav);
+
 if ("serviceWorker" in navigator && location.protocol.startsWith("http"))
   navigator.serviceWorker.register("sw.js").catch(() => { /* aplikasi tetap jalan tanpa mode offline */ });
 addEventListener("hashchange", fromHash);

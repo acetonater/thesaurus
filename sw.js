@@ -1,7 +1,7 @@
 // Menyimpan kerangka aplikasi agar bisa dibuka tanpa internet.
 // Jaringan didahulukan, jadi versi baru langsung terpakai saat online.
-const CACHE = "thesaurus-v6";
-const SHELL = ["./", "./manifest.webmanifest", "./icon-192.png", "./icon-512.png"];
+const CACHE = "thesaurus-v7";
+const SHELL = ["./", "./button.js", "./tabs.js", "./toast.js", "./manifest.webmanifest", "./icon-192.png", "./icon-512.png"];
 
 self.addEventListener("install", e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL)).then(() => self.skipWaiting()));
