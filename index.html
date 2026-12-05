@@ -1110,8 +1110,12 @@ function levelCard(word, similar, synonyms, antonyms) {
     heading("Kata mirip per level", "chart"),
     el("p", { className: "muted" }, "Chip hijau bertanda ≈ adalah sinonim. Level A1–C2 diperkirakan dari seberapa sering kata dipakai, bukan dari daftar CEFR resmi."));
   const all = new Map();
+  // Selain sinonim, buang kata yang sangat jarang (sering salah eja atau bentuk usang) dan
+  // bentuk lain dari kata yang dicari (tempatnya di "Turunan kata").
+  const stem = stemOf(word);
+  const odd = i => !synonyms.has(i.word.toLowerCase()) && (frequency(i) < 0.1 || (stem.length >= 4 && i.word.includes(stem)));
   for (const i of similar) {
-    if (i.word === word || i.word.includes(" ") || !frequency(i) || antonyms.has(i.word.toLowerCase())) continue;
+    if (i.word === word || i.word.includes(" ") || !frequency(i) || odd(i) || antonyms.has(i.word.toLowerCase())) continue;
     if (!all.has(i.word)) all.set(i.word, i);
   }
   const isSyn = i => synonyms.has(i.word.toLowerCase());
